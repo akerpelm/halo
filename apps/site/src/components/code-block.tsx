@@ -1,4 +1,5 @@
 import { cn } from '../lib/cn';
+import { highlight } from '../lib/highlight';
 import { CopyButton } from './copy-button';
 
 type CodeBlockProps = { code: string; label?: string; className?: string; copyLabel?: string; wrap?: boolean };
@@ -15,7 +16,17 @@ export function CodeBlock({ code, label, className, copyLabel, wrap = false }: C
         aria-label={label ? `${label} code` : 'Code'}
         className={cn('overflow-x-auto px-4 pt-1 pb-4 text-label leading-[1.7] text-ink focus-visible:-outline-offset-2', wrap && 'break-words whitespace-pre-wrap')}
       >
-        <code>{code}</code>
+        <code>
+          {highlight(code, label).map(({ kind, text }, i) =>
+            kind === 'plain' ? (
+              text
+            ) : (
+              <span key={i} className={`code-${kind}`}>
+                {text}
+              </span>
+            ),
+          )}
+        </code>
       </pre>
     </figure>
   );

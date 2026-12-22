@@ -7,7 +7,7 @@ import { useSettings } from '../lib/settings';
 import { docGroups } from '../routes';
 import { type DocPage, docPages } from './pages';
 import { DocsMenu } from './docs-menu';
-import { specimens } from './specimens';
+import { PageActions } from './page-actions';
 
 export function DocsLayout({ slug }: { slug: string }) {
   const { theme } = useSettings();
@@ -48,12 +48,10 @@ export function DocsLayout({ slug }: { slug: string }) {
 
       <PageTransition key={page.slug}>
       <article className="min-w-0">
-        <header className="grid items-start gap-x-8 md:grid-cols-[minmax(0,1fr)_minmax(0,320px)]">
-          <div className="pb-2 md:contents">
-            <h1 className="m-0 md:col-span-2 text-[clamp(2.25rem,4.4vw,3.25rem)] leading-[1.05] font-semibold tracking-[-0.03em]">{page.title}</h1>
-            <p className="mt-4 mb-0 max-w-[60ch] text-lead leading-[1.55] text-ink-soft md:pb-2">{page.lede}</p>
-          </div>
-          {specimens[page.slug]?.()}
+        <header className="border-b border-line pb-8">
+            <h1 className="m-0 text-[clamp(2.25rem,4.4vw,3.25rem)] leading-[1.05] font-semibold tracking-[-0.03em]">{page.title}</h1>
+            <p className="mt-4 mb-0 max-w-[60ch] text-lead leading-[1.55] text-pretty text-ink-soft">{page.lede}</p>
+            <PageActions slug={page.slug} />
         </header>
         {page.body()}
         <nav aria-label="Previous and next" className="mt-16 grid gap-3 border-t border-line pt-6 sm:grid-cols-2">

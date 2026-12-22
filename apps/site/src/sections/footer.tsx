@@ -10,7 +10,7 @@ export function Footer() {
     <footer className="border-t border-line">
       <div className="mx-auto max-w-[1240px] px-4 pt-24 pb-20 sm:px-8">
         <p className="m-0 max-w-[18ch] font-display text-[clamp(2.25rem,5.4vw,4.25rem)] leading-[1] font-semibold tracking-[-0.03em] text-ink">
-          Every animation on this page runs on its own springs.
+          Show people what’s still running.
         </p>
         <div className="mt-10">
           <InstallChip />

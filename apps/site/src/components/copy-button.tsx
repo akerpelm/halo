@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { cn } from '../lib/cn';
 
-type CopyButtonProps = { text: string; label?: string; className?: string };
+type CopyButtonProps = { text: string | (() => Promise<Blob>); label?: string; className?: string };
 
 export function CopyButton({ text, label = 'Copy', className }: CopyButtonProps) {
   const [copied, setCopied] = useState(false);
@@ -21,7 +21,8 @@ export function CopyButton({ text, label = 'Copy', className }: CopyButtonProps)
       )}
       onClick={async () => {
         try {
-          await navigator.clipboard.writeText(text);
+          if (typeof text === 'string') await navigator.clipboard.writeText(text);
+          else await navigator.clipboard.write([new ClipboardItem({ 'text/plain': text().then((page) => new Blob([page], { type: 'text/plain' })) })]);
           setCopied(true);
         } catch {
           setCopied(false);

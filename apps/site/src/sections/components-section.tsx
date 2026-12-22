@@ -52,7 +52,7 @@ export function ComponentsSection() {
     <Section
       id="components"
       title="Also in Halo"
-      lede="Four more components in the same glass, on the same springs. Each has its own import, so you only ship what you use."
+      lede="Four more components in the same glass. Each has its own import, so you only ship what you use."
       wide
     >
       <ul className="m-0 grid list-none gap-x-12 gap-y-12 p-0 lg:grid-cols-2">

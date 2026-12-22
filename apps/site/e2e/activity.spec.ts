@@ -85,7 +85,8 @@ test('dragging shows the spot, lands there and does not open the list', async ({
   await page.mouse.move(from.x + from.width / 2, from.y + from.height / 2);
   await page.mouse.down();
   await page.mouse.move(area.x + area.width - 60, area.y + 60, { steps: 12 });
-  await expect(page.locator('.halo-activity-spot')).toHaveAttribute('data-x', 'right');
+  await expect(page.locator('.halo-activity-spot')).toHaveCount(6);
+  await expect(page.locator('.halo-activity-spot[data-near]')).toHaveAttribute('data-x', 'right');
   await page.waitForTimeout(80);
   await page.mouse.up();
   await expect(page.locator('.halo-activity')).toHaveAttribute('data-x', 'right');
@@ -97,6 +98,28 @@ test('dragging shows the spot, lands there and does not open the list', async ({
       return at && [Math.round(at.x + at.width - area.x - area.width), Math.round(at.y - area.y)];
     })
     .toEqual([0, 0]);
+});
+
+test('an agent asks for a date and uses the answer', async ({ page }) => {
+  await openPage(page, '/');
+  const section = page.locator('#agents');
+  await section.getByRole('button', { name: 'Run it again' }).evaluate((el) => el.closest('.relative')?.scrollIntoView({ block: 'center', behavior: 'instant' }));
+  await capsule(page).getByRole('button', { name: 'May 19' }).click({ timeout: 12_000 });
+  await expect(section.getByText('You picked May 19')).toBeVisible();
+  await capsule(page).getByRole('button', { name: 'Plan ready' }).click();
+  await capsule(page).getByRole('button', { name: 'Read the plan' }).click();
+  await expect(section.getByText(/Sala Norte on May 19/)).toBeFocused();
+});
+
+test('the position picker and the capsule stay in step', async ({ page }) => {
+  await openPage(page, '/');
+  const picker = page.getByRole('group', { name: 'Capsule position' });
+  await picker.evaluate((el) => el.scrollIntoView({ block: 'center', behavior: 'instant' }));
+  const corner = picker.getByRole('button', { name: 'Top right' });
+  await corner.click();
+  await expect(corner).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('#position .halo-activity')).toHaveAttribute('data-x', 'right');
+  await expect(page.locator('#position .halo-activity')).toHaveAttribute('data-y', 'top');
 });
 
 test('the capsule moves from the keyboard', async ({ page }) => {

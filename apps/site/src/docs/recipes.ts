@@ -2,6 +2,29 @@ import { LLMS_URL } from '../lib/site';
 
 export const recipes: ReadonlyArray<{ id: string; title: string; when: string; prompt: () => string }> = [
   {
+    id: 'recipe-activity',
+    title: 'Show background work',
+    when: 'Uploads, exports, imports, or anything that takes more than a moment.',
+    prompt: () => `Show this app's background work with Halo Activity. Read ${LLMS_URL} first.
+1. npm i halo-ui-react, and import 'halo-ui-react/styles.css' once in the root layout or entry file.
+2. Render <ActivityCapsule /> once near the root, outside the router outlet.
+3. Where each long task starts, call const job = activity('Exporting report'), named after what is happening.
+4. Call job.progress(value, detail) with a real value from 0 to 1. Leave it out when progress is unknown; never invent it.
+5. End every path with job.done(), job.fail() or job.dismiss(). In job.fail(), say why, and pass retry when trying again can work.
+Keep toasts for news that needs no answer.`,
+  },
+  {
+    id: 'recipe-agent',
+    title: 'Show an AI agent’s work',
+    when: 'Your product runs an agent that searches, uses tools, or needs decisions.',
+    prompt: () => `Show this app's AI agent in Halo Activity. Read ${LLMS_URL} first.
+1. Render <ActivityCapsule /> once near the root, and start one job per run: const job = activity('Searching the web', { onCancel }).
+2. Call job.update('Reading pages') when the agent moves to a new step. Use plain words, not tool names.
+3. When it needs a decision, call await job.ask(question, { detail, confirm, deny }) and label the buttons with the two choices.
+4. ask() resolves false if the job is cancelled, so abort the agent in onCancel and check the signal before using the answer.
+5. Ask before anything that sends, spends or deletes. Finish with job.done(title, { action }) that opens the result.`,
+  },
+  {
     id: 'recipe-toasts',
     title: 'Add toasts',
     when: 'A new app, or one with no notification system yet.',

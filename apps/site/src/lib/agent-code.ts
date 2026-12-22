@@ -1,0 +1,26 @@
+export const agentCode = `import { activity } from 'halo-ui-react/activity';
+
+const controller = new AbortController();
+const job = activity('Searching the web', {
+  onCancel: () => controller.abort(),
+});
+
+for await (const step of agent.run(prompt, controller.signal)) {
+  if (step.type === 'reading') {
+    job.update('Reading pages');
+    job.progress(step.read / step.total);
+  }
+  if (step.type === 'question') {
+    const [first, second] = step.choices;
+    const pickedFirst = await job.ask(step.text, {
+      confirm: first,
+      deny: second,
+    });
+    if (controller.signal.aborted) break;
+    agent.reply(pickedFirst ? first : second);
+  }
+}
+
+job.done('Plan ready', {
+  action: { label: 'Read the plan', onClick: open },
+});`;

@@ -39,14 +39,14 @@ export const docsRoutes: readonly DocRoute[] = [
     'getting-started',
     'Getting started',
     'Getting started · Halo',
-    'Install halo-ui-react, render one Toaster, call toast() from anywhere, and compose a drawer from parts. React 18.2 or newer, Next.js App Router ready.',
+    'Install halo-ui-react, render one ActivityCapsule, and show your first background job. Then add toasts and a drawer. React 18.2 or newer.',
   ),
   doc(
     'Start',
     'nextjs',
     'Next.js and SSR',
     'Next.js App Router setup · Halo',
-    "Put the Toaster in the root layout, keep drawers in client components, show toasts after server actions, and follow your app's dark mode.",
+    "Put the capsule and Toaster in the root layout, keep drawers in client components, show toasts after server actions, and follow your app's dark mode.",
   ),
   doc(
     'Migrate',
@@ -67,7 +67,7 @@ export const docsRoutes: readonly DocRoute[] = [
     'activity',
     'Activity',
     'Activity for React: progress, questions and retries · Halo',
-    'Show background work in one small capsule. Jobs report progress, ask a question and await the answer, or fail with a retry. Drag it to any of six places.',
+    'Show background work in one small capsule. Uploads, exports and AI agents report progress, ask a question, or offer a retry. Drag it to any of six places.',
   ),
   doc(
     'Components',
@@ -108,8 +108,8 @@ export const docsRoutes: readonly DocRoute[] = [
     'Style and motion',
     'motion',
     'Motion',
-    'Motion: springs and reduced motion · Halo',
-    `Spring presets with measured settle times, custom springs, six toast entrances, reduced-motion behaviour, and the ${sizes.spring} kB spring engine on its own.`,
+    'Motion: entrances, speed and reduced motion · Halo',
+    `Six toast entrances, presets for speed and bounce, what changes with reduced motion, and the ${sizes.spring} kB motion engine on its own.`,
   ),
   doc(
     'Style and motion',
@@ -123,14 +123,14 @@ export const docsRoutes: readonly DocRoute[] = [
     'accessibility',
     'Accessibility',
     'Accessibility: keyboard, screen readers and reduced motion · Halo',
-    "How Halo's toasts announce to screen readers, what the keyboard does, how the drawer handles focus, reduced motion and transparency, and how it is tested.",
+    'What activity, toasts, drawers, popovers and swipe rows announce, what the keyboard does, how focus moves, reduced motion, and how it is tested.',
   ),
   doc(
     'More',
     'agents',
     'For agents',
     'For AI agents: llms.txt and prompts · Halo',
-    'llms.txt with the whole API, copy-ready prompts for adding toasts, migrating from Sonner or Vaul and setting up Next.js, and the rules that keep it accessible.',
+    'llms.txt with the whole API, copy-ready prompts for showing background work or an AI agent, adding toasts and migrating from Sonner or Vaul, and the rules that keep it accessible.',
   ),
 ];
 

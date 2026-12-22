@@ -9,7 +9,7 @@ const link = 'text-ink underline decoration-line underline-offset-4 hover:decora
 export const nextjsPage: DocPage = {
   slug: 'nextjs',
   title: 'Next.js and SSR',
-  lede: 'Halo works in the App Router. The Toaster goes in the root layout; drawers render from server components through their named parts; toast() runs on the client.',
+  lede: 'Halo works in the App Router. The capsule and Toaster go in the root layout, and activity() and toast() run on the client.',
   sections: [
     { id: 'layout', title: 'The root layout' },
     { id: 'drawers', title: 'Drawers in server and client components' },
@@ -21,11 +21,12 @@ export const nextjsPage: DocPage = {
     <>
       <H2 id="layout">The root layout</H2>
       <P>
-        Every Halo module starts with <C>'use client'</C>, so a server component can render <C>{'<Toaster />'}</C> directly. Import the stylesheet once in the same file.
+        Every Halo module starts with <C>'use client'</C>, so a server component can render <C>{'<ActivityCapsule />'}</C> and <C>{'<Toaster />'}</C> directly. Import the stylesheet once in the same file.
       </P>
       <CodeBlock
         label="app/layout.tsx"
-        code={`import { Toaster } from 'halo-ui-react/toast';
+        code={`import { ActivityCapsule } from 'halo-ui-react/activity';
+import { Toaster } from 'halo-ui-react/toast';
 import 'halo-ui-react/styles.css';
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
@@ -33,6 +34,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="en">
       <body>
         <div data-halo-recess>{children}</div>
+        <ActivityCapsule />
         <Toaster />
       </body>
     </html>
@@ -142,11 +144,13 @@ export function Toaster() {
 export const accessibilityPage: DocPage = {
   slug: 'accessibility',
   title: 'Accessibility',
-  lede: 'What the toast and drawer do for keyboard, screen-reader, and reduced-motion users, and how it is tested.',
+  lede: 'What each component does for keyboard, screen-reader, and reduced-motion users, and how it is tested.',
   sections: [
-    { id: 'announcements', title: 'Announcements' },
+    { id: 'activity', title: 'Activity' },
+    { id: 'announcements', title: 'Toast announcements' },
     { id: 'toast-keyboard', title: 'Toast keyboard' },
     { id: 'drawer', title: 'Drawer focus and keyboard' },
+    { id: 'popover-swipe', title: 'Popover and swipe actions' },
     { id: 'preferences', title: 'Motion, transparency, contrast' },
     { id: 'targets', title: 'Targets' },
     { id: 'your-part', title: 'Your part' },
@@ -154,7 +158,18 @@ export const accessibilityPage: DocPage = {
   ],
   body: () => (
     <>
-      <H2 id="announcements">Announcements</H2>
+      <H2 id="activity">Activity</H2>
+      <List
+        items={[
+          <>
+            <C>Alt</C> + <C>J</C> moves focus to the capsule. <C>Esc</C> closes it, or puts a question aside.
+          </>,
+          'A question opens the capsule without moving focus, so it does not interrupt typing.',
+          'Starts, questions and results are announced politely, and failures at once. Progress is not announced.',
+          'Dragging has a button beside it: open the list and press Move.',
+        ]}
+      />
+      <H2 id="announcements">Toast announcements</H2>
       <List
         items={[
           'Each Toaster has two live regions, one polite and one assertive. Every message is announced with its type first, for example “Error: Upload failed”.',
@@ -203,11 +218,23 @@ export const accessibilityPage: DocPage = {
           </>,
         ]}
       />
+      <H2 id="popover-swipe">Popover and swipe actions</H2>
+      <List
+        items={[
+          <>
+            The popover is a non-modal dialog on the native <C>popover</C> attribute, so the browser handles <C>Esc</C>, outside clicks and returning focus to the trigger.
+          </>,
+          'Every swipe action is a real button. Tab reaches it without a swipe, and the row slides open to show it.',
+          <>
+            Inside <C>Swipe.Group</C>, focus moves to the next row when one is removed, and results are announced politely.
+          </>,
+        ]}
+      />
       <H2 id="preferences">Motion, transparency, contrast</H2>
       <List
         items={[
           <>
-            <C>prefers-reduced-motion</C>: toasts fade instead of moving, whatever <C>motion</C> is set to, and the drawer jumps to its detents. Every state change still happens.
+            <C>prefers-reduced-motion</C>: toasts fade instead of moving, whatever <C>motion</C> is set to, and the drawer jumps to its detents. The capsule changes size and place without animating. Every state change still happens.
           </>,
           <>
             <C>prefers-reduced-transparency</C> and <C>prefers-contrast: more</C>: the frosted surface is replaced by a solid one. Browsers without <C>backdrop-filter</C> get

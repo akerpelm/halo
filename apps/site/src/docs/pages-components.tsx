@@ -40,7 +40,7 @@ export const popoverPage: DocPage = {
         <DemoPopover trigger="Share" />
       </div>
       <P>
-        Popover is {sizes.popover} kB min+gzip with the springs, and needs no positioning library.
+        Popover is {sizes.popover} kB min+gzip, and needs no positioning library.
       </P>
       <H2 id="root">Root props</H2>
       <Plaque id="popover-root" title="Popover.Root" count={popoverRootProps.length}>
@@ -132,7 +132,7 @@ export const swipePage: DocPage = {
         <SwipePlayground />
       </div>
       <P>
-        Swipe is {sizes.swipe} kB min+gzip with the springs.
+        Swipe is {sizes.swipe} kB min+gzip.
       </P>
       <H2 id="release">How a release is decided</H2>
       <List

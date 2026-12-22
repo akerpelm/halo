@@ -61,7 +61,7 @@ test('the 404 page is not indexable and hydrates', async ({ page }) => {
   expect(html).toContain('<meta name="robots" content="noindex" />');
   expect(html).not.toContain('rel="canonical"');
   await page.goto('/404.html');
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText(/isn’t hanging here/);
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText(/doesn’t exist/);
   await expect(page).toHaveTitle(notFoundRoute.title);
   expect(errors).toEqual([]);
 });

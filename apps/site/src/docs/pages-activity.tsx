@@ -1,5 +1,8 @@
 import { CodeBlock } from '../components/code-block';
 import { DemoActivity } from '../components/demo-activity';
+import { DemoAgent } from '../components/demo-agent';
+import { DemoPosition } from '../components/demo-position';
+import { agentCode } from '../lib/agent-code';
 import { sizes } from '../lib/package-facts';
 import { activityFunctions, activityProps } from './api';
 import type { DocPage } from './pages';
@@ -16,7 +19,8 @@ export const activityPage: DocPage = {
     { id: 'calls', title: 'What a job can do' },
     { id: 'ask', title: 'Ask a question' },
     { id: 'fail', title: 'Offer a retry' },
-    { id: 'place', title: 'Choose where it goes' },
+    { id: 'agents', title: 'Show an AI agent’s work' },
+    { id: 'place', title: 'Drag it, or place it' },
     { id: 'props', title: 'Capsule props' },
     { id: 'access', title: 'Keyboard and screen readers' },
   ],
@@ -41,7 +45,7 @@ job.done('Q4 report ready', {
       <div className="my-6">
         <DemoActivity />
       </div>
-      <P>Activity is {sizes.activity} kB min+gzip with the springs. Use a toast for news that needs no answer, and activity for work people may wait for.</P>
+      <P>Activity is {sizes.activity} kB min+gzip. Use a toast for news that needs no answer, and activity for work people may wait for.</P>
       <H2 id="calls">What a job can do</H2>
       <PropTable rows={activityFunctions} caption="activity functions" nameLabel="Function" />
       <H2 id="ask">Ask a question</H2>
@@ -67,9 +71,26 @@ if (ok) await sendAll();`}
   retry: () => importFrom(215),
 });`}
       />
-      <H2 id="place">Choose where it goes</H2>
+      <H2 id="agents">Show an AI agent’s work</H2>
       <P>
-        People can drag or flick the capsule to six places, and an outline shows where it will land. <C>positions</C> limits the choice, and <C>contained</C> keeps it inside one
+        An agent is a job that searches, reads and sometimes needs a decision. Rename the job as it moves on, and pass its questions to <C>ask()</C>. The two buttons can be any two
+        choices, not only yes and no.
+      </P>
+      <CodeBlock label="agent.ts" code={agentCode} />
+      <P>
+        <C>agent</C> stands for your own model or framework. <C>ask()</C> also gives <C>false</C> when a job is cancelled, so check for that before using the answer, or it
+        reads as the second choice. The demo below is scripted.
+      </P>
+      <div className="my-6">
+        <DemoAgent />
+      </div>
+      <H2 id="place">Drag it, or place it</H2>
+      <P>People can drag or flick the capsule to six places. Every place is marked while they drag, and an outline shows where it will land.</P>
+      <div className="my-6">
+        <DemoPosition />
+      </div>
+      <P>
+        <C>positions</C> limits the choice, and <C>contained</C> keeps it inside one
         part of your page. To remember where someone put it, control the position:
       </P>
       <CodeBlock

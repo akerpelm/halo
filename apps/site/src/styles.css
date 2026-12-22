@@ -280,6 +280,20 @@
   }
 }
 
+.code-comment {
+  color: var(--ink-faint);
+}
+.code-string {
+  color: light-dark(oklch(42% 0.1 155), oklch(83% 0.11 155));
+}
+.code-tag,
+.code-call {
+  color: light-dark(oklch(43% 0.13 255), oklch(80% 0.1 240));
+}
+.code-keyword {
+  color: light-dark(oklch(44% 0.17 335), oklch(80% 0.12 335));
+}
+
 .spotlight {
   background: radial-gradient(circle, oklch(100% 0 0 / 0.75), oklch(100% 0 0 / 0) 60%);
   mix-blend-mode: overlay;
@@ -487,75 +501,4 @@ dialog.docs-search[open] .docs-search-panel {
     -webkit-mask-image: none;
     mask-image: none;
   }
-}
-
-@layer components {
-  .rig {
-    --rig-cast: oklch(25% 0.02 260 / 0.16);
-    --steel: var(--wire);
-    --steel-light: color-mix(in oklch, var(--wire) 32%, white);
-    --steel-dark: color-mix(in oklch, var(--wire) 70%, black);
-  }
-  .rig-cable {
-    fill: none;
-    stroke: var(--steel);
-    stroke-width: 1.6px;
-    stroke-linecap: round;
-  }
-  .rig-sheen {
-    fill: none;
-    stroke: var(--steel-light);
-    stroke-width: 0.55px;
-    stroke-linecap: round;
-    opacity: 0.8;
-  }
-  .rig-plate {
-    fill: var(--steel);
-  }
-  .rig-shadow {
-    fill: none;
-    stroke: var(--rig-cast);
-    stroke-width: 2px;
-    stroke-linecap: round;
-    filter: blur(1.4px);
-  }
-  .rig-shadow-fill {
-    fill: var(--rig-cast);
-    filter: blur(2.5px);
-  }
-  .rig-plate-edge {
-    fill: var(--steel-dark);
-  }
-  .rig-barrel {
-    fill: var(--steel);
-  }
-  .rig-glint {
-    fill: var(--steel-light);
-    opacity: 0.85;
-  }
-  .rig-clamp {
-    position: absolute;
-    top: -5px;
-    width: 12px;
-    height: 12px;
-    translate: -50% 0;
-    border-radius: 3px;
-    background: linear-gradient(to right, var(--steel-dark), var(--steel-light) 34%, var(--steel) 62%, var(--steel-dark));
-    box-shadow:
-      2px 4px 5px -1px oklch(20% 0.01 260 / 0.3),
-      inset 0 0.5px 0 color-mix(in oklch, var(--steel-light) 80%, white);
-  }
-  .rig-clamp::after {
-    content: '';
-    position: absolute;
-    inset: 5px 1.5px auto;
-    height: 1px;
-    border-radius: 1px;
-    background: var(--steel-dark);
-    opacity: 0.7;
-  }
-}
-
-[data-theme='dark'] .rig {
-  --rig-cast: oklch(0% 0 0 / 0.45);
 }

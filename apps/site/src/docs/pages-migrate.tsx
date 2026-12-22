@@ -131,7 +131,7 @@ export const migrateSonnerPage: DocPage = {
       <P>The calls stay the same; what happens on screen does not. Each row was checked against Sonner's source.</P>
       <CompareTable caption="How Halo behaves next to Sonner." them="Sonner" rows={vsSonner} />
       <P>
-        Halo's toast entry is {sizes.toast} kB minified and gzipped, springs included. Sonner was written by Emil Kowalski; Halo keeps its call shapes on purpose, so moving
+        Halo's toast entry is {sizes.toast} kB minified and gzipped. Sonner was written by Emil Kowalski; Halo keeps its call shapes on purpose, so moving
         between the two stays cheap.
       </P>
       <H2 id="prompt">Hand it to an agent</H2>

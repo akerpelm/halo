@@ -40,10 +40,11 @@ function Try({ children }: { children: ReactNode }) {
 const gettingStarted: DocPage = {
   slug: 'getting-started',
   title: 'Getting started',
-  lede: 'Install Halo, add one Toaster, and call toast() from anywhere. The drawer is a set of parts you compose.',
+  lede: 'Install the package, render one capsule, and show your first background job. Then add the other components as you need them.',
   sections: [
     { id: 'install', title: 'Install' },
     { id: 'styles', title: 'Add the styles' },
+    { id: 'first-job', title: 'Your first job' },
     { id: 'first-toast', title: 'Your first toast' },
     { id: 'first-drawer', title: 'Your first drawer' },
     { id: 'requirements', title: 'Requirements' },
@@ -58,9 +59,49 @@ const gettingStarted: DocPage = {
       <Note title="Using Tailwind?">
         Import it into a cascade layer so your utilities win over the material: <C>@import 'halo-ui-react/styles.css' layer(components);</C>
       </Note>
+      <H2 id="first-job">Your first job</H2>
+      <P>
+        Render <C>{'<ActivityCapsule />'}</C> once near the root. It stays hidden until a job starts.
+      </P>
+      <CodeBlock
+        label="app.tsx"
+        code={`import { ActivityCapsule } from 'halo-ui-react/activity';
+
+export function App() {
+  return (
+    <>
+      <Routes />
+      <ActivityCapsule />
+    </>
+  );
+}`}
+      />
+      <P>
+        Then call <C>activity()</C> wherever the work happens. It does not need to be inside React.
+      </P>
+      <CodeBlock
+        label="upload.ts"
+        code={`import { activity } from 'halo-ui-react/activity';
+
+export async function upload(files: File[]) {
+  const job = activity('Uploading photos');
+  for (const [i, file] of files.entries()) {
+    await send(file);
+    job.progress((i + 1) / files.length);
+  }
+  job.done('Photos uploaded');
+}`}
+      />
+      <P>
+        Jobs can also ask a question or offer a retry. See{' '}
+        <Link href="/docs/activity" className={docLink}>
+          Activity
+        </Link>
+        .
+      </P>
       <H2 id="first-toast">Your first toast</H2>
       <P>
-        Render <C>{'<Toaster />'}</C> once near the root, then call <C>toast()</C> from anywhere, including outside React.
+        For news that needs no answer, render <C>{'<Toaster />'}</C> once near the root, then call <C>toast()</C> from anywhere, including outside React.
       </P>
       <CodeBlock
         label="app.tsx"
@@ -106,7 +147,7 @@ toast.success('Invite sent', { description: 'They will get an email shortly' });
         items={[
           'React 18.2 or newer. No other dependencies.',
           'Every module starts with "use client", so it works in the Next.js App Router.',
-          `Toast is ${sizes.toast} kB and Drawer ${sizes.drawer} kB, minified and gzipped, springs included. Styles are ${sizes.styles} kB.`,
+          `Each component has its own import: Activity is ${sizes.activity} kB, Toast ${sizes.toast} kB and Drawer ${sizes.drawer} kB, minified and gzipped. Styles are ${sizes.styles} kB.`,
         ]}
       />
     </>
@@ -116,7 +157,7 @@ toast.success('Invite sent', { description: 'They will get an email shortly' });
 const toastPage: DocPage = {
   slug: 'toast',
   title: 'Toast',
-  lede: 'A spring-driven stack that fans out on hover, leaves when flung, and reads correctly to screen readers.',
+  lede: 'Short messages for news that needs no answer. They stack, pause while someone is reading, and leave when flicked away.',
   sections: [
     { id: 'api', title: 'Calling toast()' },
     { id: 'options', title: 'Options' },
@@ -170,7 +211,7 @@ toast.update(id, 'Export ready', { type: 'success' });`}
       <H2 id="extra-types">Undo, stream, launch, group</H2>
       <H3>Launch from the trigger</H3>
       <P>
-        Pass <C>from</C> and the toast flies out of the element that caused it, then lands in the stack on a spring.
+        Pass <C>from</C> and the toast flies out of the element that caused it, then lands in the stack.
       </P>
       <CodeBlock label="save-button.tsx" code={`<button onClick={(e) => toast('Saved', { from: e.currentTarget })}>Save</button>`} />
       <H3>Streaming text</H3>
@@ -270,7 +311,7 @@ const drawerPage: DocPage = {
       </Plaque>
       <H2 id="detents">Detents</H2>
       <P>
-        Snap points are viewport fractions or pixel strings, smallest first. When you let go, Halo picks the detent nearest where your flick would coast to, and hands your speed to the spring.
+        Snap points are viewport fractions or pixel strings, smallest first. When you let go, Halo picks the detent nearest where your flick would coast to, and keeps moving at the speed you let go.
       </P>
       <CodeBlock label="detents.tsx" code={`<Drawer.Root snapPoints={[0.28, 0.6, '720px']} defaultSnapPoint={0.6}>`} />
       <List items={releaseSteps.map(([title, body]) => <><strong>{title}.</strong> {body}</>)} />
@@ -348,26 +389,24 @@ const worldsPage: DocPage = {
 const motionPage: DocPage = {
   slug: 'motion',
   title: 'Motion',
-  lede: 'Every move is a spring with real velocity: entering, stacking, swiping away, and springing back.',
+  lede: 'Pick how toasts enter, tune how quickly things move, and see what changes for people who prefer less motion.',
   sections: [
-    { id: 'why', title: 'Why springs' },
-    { id: 'springs', title: 'Spring presets' },
-    { id: 'custom', title: 'Custom springs' },
     { id: 'entrances', title: 'Entrances and exits' },
+    { id: 'springs', title: 'Speed and bounce' },
+    { id: 'custom', title: 'Set your own' },
     { id: 'reduced', title: 'Reduced motion' },
+    { id: 'why', title: 'Why not a fixed curve' },
     { id: 'engine', title: 'Using the engine' },
   ],
   body: () => (
     <>
-      <H2 id="why">Why springs</H2>
+      <H2 id="entrances">Entrances and exits</H2>
+      <PropTable rows={motions.map((m) => ({ name: m.value, type: 'motion', description: m.line }))} caption="Motion styles" nameLabel="motion" />
+      <P>Each exit plays its entrance in reverse, without bounce.</P>
+      <H2 id="springs">Speed and bounce</H2>
       <P>
-        Most interface motion runs a fixed curve over a fixed time, whatever your hand was doing. A spring starts from where things are and how fast they are moving. Throw the pane,
-        then tap the lane while it is still moving.
+        Every component takes a <C>spring</C> prop. Start with a preset.
       </P>
-      <div className="my-6">
-        <WhySprings />
-      </div>
-      <H2 id="springs">Spring presets</H2>
       <div className="my-6 grid grid-cols-2 gap-x-6 gap-y-6 sm:grid-cols-4">
         {springChoices.map((s) => (
           <figure key={s.value} className="m-0">
@@ -376,18 +415,23 @@ const motionPage: DocPage = {
           </figure>
         ))}
       </div>
-      <H2 id="custom">Custom springs</H2>
+      <H2 id="custom">Set your own</H2>
       <P>
         Describe a spring by how long it takes and how much it bounces, or by its physical constants.
       </P>
       <CodeBlock label="app.tsx" code={`<Toaster spring={{ duration: 0.3, bounce: 0.2 }} />\n<Toaster spring={{ stiffness: 520, damping: 30, mass: 1 }} />`} />
-      <H2 id="entrances">Entrances and exits</H2>
-      <PropTable rows={motions.map((m) => ({ name: m.value, type: 'motion', description: m.line }))} caption="Motion styles" nameLabel="motion" />
-      <P>Each exit plays its entrance in reverse, without bounce.</P>
       <H2 id="reduced">Reduced motion</H2>
       <P>
         With <C>prefers-reduced-motion</C>, toasts fade instead of moving and the drawer jumps to its detents. Nothing is lost: every state change still happens.
       </P>
+      <H2 id="why">Why not a fixed curve</H2>
+      <P>
+        Most interface motion runs a fixed curve over a fixed time, whatever your hand was doing. A spring starts from where things are and how fast they are moving. Throw the pane,
+        then tap the lane while it is still moving.
+      </P>
+      <div className="my-6">
+        <WhySprings />
+      </div>
       <H2 id="engine">Using the engine</H2>
       <P>The spring solver is exported on its own, at {sizes.spring} kB.</P>
       <CodeBlock
@@ -484,10 +528,12 @@ toast('Saved', { className: 'ring-2 ring-emerald-500/40' });`}
 const agentsPage: DocPage = {
   slug: 'agents',
   title: 'For agents',
-  lede: 'Most installs now happen through an AI agent. These recipes give it one obvious way to do each thing, with the rules that keep the result accessible.',
+  lede: 'Point your coding agent at one file, paste a recipe, and it has the whole API. Building an agent of your own? Show its work with Activity.',
   sections: [
     { id: 'llms', title: 'llms.txt' },
+    { id: 'markdown', title: 'Any page as Markdown' },
     { id: 'recipes', title: 'Recipes' },
+    { id: 'your-agent', title: 'Show your own agent’s work' },
     { id: 'nextjs', title: 'Next.js and SSR' },
     { id: 'rules', title: 'Rules for agents' },
     { id: 'playground', title: 'Prompts from the playground' },
@@ -502,6 +548,10 @@ const agentsPage: DocPage = {
         </a>
         .
       </P>
+      <H2 id="markdown">Any page as Markdown</H2>
+      <P>
+        Add <C>.md</C> to the address of any docs page, or press Copy page at the top of it, to give a model just that part.
+      </P>
       <H2 id="recipes">Recipes</H2>
       <P>Copy the one that matches the job.</P>
       {recipes.map((r) => (
@@ -511,9 +561,17 @@ const agentsPage: DocPage = {
           <CodeBlock label={`${r.id.replace('recipe-', '')}.md`} wrap copyLabel="Copy prompt" code={r.prompt()} />
         </section>
       ))}
+      <H2 id="your-agent">Show your own agent’s work</H2>
+      <P>
+        If your product has an agent in it, its searches, questions and results fit one activity job.{' '}
+        <Link href="/docs/activity#agents" className={docLink}>
+          See the example
+        </Link>
+        .
+      </P>
       <H2 id="nextjs">Next.js and SSR</H2>
       <P>
-        Put <C>{'<Toaster />'}</C> in the root layout, compose drawers inside client components, and call <C>toast()</C> from client code. The{' '}
+        Put <C>{'<ActivityCapsule />'}</C> and <C>{'<Toaster />'}</C> in the root layout, compose drawers inside client components, and call <C>toast()</C> from client code. The{' '}
         <Link href="/docs/nextjs" className={docLink}>
           Next.js guide
         </Link>{' '}
@@ -522,7 +580,8 @@ const agentsPage: DocPage = {
       <H2 id="rules">Rules for agents</H2>
       <List
         items={[
-          'Import the stylesheet once. Never restyle transform, opacity, or transition on toasts or drawer panels.',
+          'End every activity job with done, fail or dismiss. Say why it failed, and name buttons after what they do.',
+          'Import the stylesheet once. Never restyle transform, opacity, or transition on Halo’s elements.',
           'Customize through CSS custom properties, classNames, or a world. Never through !important.',
           'Keep Drawer.Title in every drawer. Use Drawer.Description when there is supporting text.',
           'Never put information that exists nowhere else in a toast. Toasts disappear.',

@@ -23,10 +23,10 @@ packages/react   halo-ui-react, the library (tsup, no runtime dependencies besid
   src/styles.css   the material and all worlds as CSS custom properties
   test/            vitest + jsdom
 apps/site        haloui.dev (Vite, React 19, Tailwind v4)
-  src/sections/    home (activity story, activity section, components, directions, next steps) and the playground's four builders
+  src/sections/    home (activity story, several jobs, agent, position, code, components, directions, next steps) and the playground's four builders
   src/docs/        docs pages, search, prop tables, the mobile docs menu
-  src/components/  capsule-glow (lights the page from the capsule's ring), demo-activity, hanging-pane (docs specimens), drawer-stage, nav, and the rest
-  src/lib/         router, settings (world and theme), build config, cable simulation
+  src/components/  capsule-glow (lights the page from the capsule's ring), demo-activity, demo-agent and demo-position (home and the Activity page), drawer-stage, nav, and the rest
+  src/lib/         router, settings (world and theme), build config, code highlighting
   src/routes.ts    the route manifest: every path, title, description and OG image. Nav order, prerender, sitemap and llms.txt read it
   src/prerender/   head tags, sitemap, llms.txt, _headers and _redirects, and the HTML-to-Markdown converter
   src/content/     llms.md, the template for /llms.txt
@@ -43,7 +43,7 @@ pnpm dev         # builds the library, then runs the site with library source al
 pnpm test        # 124 library tests (vitest)
 pnpm typecheck
 pnpm build
-pnpm --filter haloui-site test:e2e   # 173 Playwright checks against a prerendered preview build
+pnpm --filter haloui-site test:e2e   # 178 Playwright checks against a prerendered preview build
 pnpm --filter halo-ui-react size     # after a library build: rewrite sizes.json and the size tables in both READMEs
 pnpm --filter haloui-site og         # regenerate public/og/*.png after changing a route title
 ```
@@ -95,7 +95,6 @@ Bring a library change's behaviour under test: break the code on purpose and con
 - Never define a world's `--halo-surface-solid` as `var(--halo-surface)`. Overrides built from it become a cycle and the pane turns transparent.
 - Measure layout in `useLayoutEffect`, not `useEffect`, or view-transition snapshots capture unplaced elements.
 - `apps/site/vite.config.ts` aliases `halo-ui-react/*` to library source, and `apps/site/tsconfig.json` `paths` does the same for types. A new or moved library entry needs both, or CI's typecheck (which runs before any build) cannot find it.
-- `lib/cable.ts` is a Verlet simulation: cables are 0.994 of the rest gap so they stay taut, tension straightens them, and the pane's top edge is a surface slack can rest on. A zero-length cable must not be stepped (guarded).
 - The domain is `haloui.dev` but the package is `halo-ui-react`. When renaming, never touch `haloui.dev`.
 
 ## On the `home-concept` branch (2026-12-22, not pushed)
@@ -103,6 +102,9 @@ Bring a library change's behaviour under test: break the code on purpose and con
 - `halo-ui-react/activity`, its docs page, and a new home page that leads with it. The section below still describes what is live.
 - The home story pins one enlarged capsule and drives a real job from the scroll position (`lib/story-job.ts`). `capsule-glow.tsx` copies the capsule's ring each frame and blurs it, so the page is only lit by what the job is doing. Its height is one screen per chapter.
 - Every `ActivityCapsule` shows the same jobs, so only one may be mounted at a time on a page: the home sections mount theirs while in view.
+- Springs are not a selling point here (owner, 2026-12-22): keep them to the Motion page and the `spring` prop. The cable-hung docs panes were removed.
+- The agent demo is scripted (`lib/agent-job.ts`) and says so on the page. The site has no model or search behind it.
+- Search and the docs and playground chunks load on demand. After a deploy an open tab can ask for a file that is gone: search offers a reload, and pages reload once by themselves (`lib/lazy-surfaces.ts`).
 - Do not deploy it before a release that contains activity: the home page tells people to `npm i halo-ui-react` for it.
 - Before that release: the capsule's built-in words ("Later", "Review", "3 running", "Move") need a way to be translated, and nothing has been tried in Safari, Firefox or on a phone.
 - Software-rendered Chromium (the Playwright default) draws a sharp ghost of the page near the edges of blurred glass. GPU rendering does not. Do not chase it.
@@ -142,7 +144,7 @@ Live at haloui.dev, `main` at the latest commit, all checks green.
 ## Next for agents, in priority order
 
 1. Once item 1 above is done, prepare 0.2.0: move Unreleased to `## 0.2.0 (date)`, bump the version, run the checks, commit, and ask the owner to push `v0.2.0`.
-2. Accessibility page: add what the popover and swipe actions do for keyboard, screen-reader and reduced-motion users, and how it is tested.
+2. Accessibility page: it now covers all five components on `home-concept`; extend "How it is tested" to match.
 3. The rest of the 0.2 plan: drawer handling when the on-screen keyboard opens (`visualViewport`), nested and non-modal drawers, `toast.custom()` and a toast `cancel` button, `halo-ui-react/testing`.
 4. Docs P2: guides (custom content, async and promises, streaming, undo, multiple toasters, a drawer with a form, nested drawers, testing) and reference pages (types, browser support, troubleshooting, the spring engine, a worlds comparison with render cost). Each needs a `routes.ts` entry, a `docPages` entry and an OG image (`pnpm --filter haloui-site og`).
 5. Publish the shadcn registry (`/r/toast.json`, `/r/drawer.json`, and popover and swipe), then submit to the shadcn directory and 21st.dev.
