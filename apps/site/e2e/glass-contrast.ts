@@ -47,7 +47,8 @@ export function glassContrastFailures(): ContrastFailure[] {
     if (pane.getBoundingClientRect().width === 0 || getComputedStyle(pane).visibility === 'hidden') continue;
     const [sr, sg, sb] = resolve(pane, 'var(--halo-surface-solid)');
     const backgrounds: Rgb[] = [[sr, sg, sb], over(resolve(pane, 'var(--halo-surface)'), [page[0], page[1], page[2]])];
-    const walker = document.createTreeWalker(pane, NodeFilter.SHOW_TEXT);
+    const glassBehindText = pane.classList.contains('halo-activity-glass');
+    const walker = document.createTreeWalker((glassBehindText && pane.parentElement) || pane, NodeFilter.SHOW_TEXT);
     const checked = new Set<Element>();
     for (let node = walker.nextNode(); node; node = walker.nextNode()) {
       const element = node.parentElement;
@@ -57,7 +58,7 @@ export function glassContrastFailures(): ContrastFailure[] {
       if (style.visibility === 'hidden' || element.closest('[aria-hidden="true"], .sr-only, .halo-sr-only')) continue;
       let opacity = 1;
       const fills: Rgba[] = [];
-      for (let up: Element | null = element; up && up !== pane; up = up.parentElement) {
+      for (let up: Element | null = element; up && up !== pane && !up.classList.contains('halo-activity-capsule'); up = up.parentElement) {
         opacity *= Number(getComputedStyle(up).opacity);
         const fill = rgba(getComputedStyle(up).backgroundColor);
         if (fill[3] > 0) fills.unshift(fill);

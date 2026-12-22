@@ -1,7 +1,9 @@
-import { type ActivityJob, activity } from '../../packages/react/src/activity';
+import { type ActivityJob, activity } from 'halo-ui-react/activity';
 
 export type Moment = 'running' | 'ask' | 'fail' | 'done';
 export type Answer = 'waiting' | 'true' | 'false';
+
+export const FIRST_PROGRESS = 0.36;
 
 const TITLE = 'Writing 3 reminders';
 
@@ -34,7 +36,7 @@ export function createStoryJob(onAnswer: (answer: Answer) => void, onProgress: (
   };
 
   const enter: Record<Moment, () => void> = {
-    running: () => begin(0.36),
+    running: () => begin(FIRST_PROGRESS),
     ask() {
       if (moment !== 'running') begin(0.62);
       report(0.62);

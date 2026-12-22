@@ -1242,12 +1242,6 @@ dialog.halo-drawer::backdrop {
 .halo-activity[data-x='right'] {
   justify-content: flex-end;
 }
-@media (max-width: 600px) {
-  .halo-activity {
-    --halo-offset: 12px;
-  }
-}
-
 .halo-activity-capsule {
   position: relative;
   max-width: 100%;

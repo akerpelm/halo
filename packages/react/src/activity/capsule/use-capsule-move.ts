@@ -97,7 +97,9 @@ export function useCapsuleMove({ areaRef, capsuleRef, position, positions, onPos
   const onPointerDown = (event: PointerEvent<HTMLDivElement>) => {
     dragged.current = false;
     if (!movable || drag.current?.moving || (event.pointerType === 'mouse' && event.button !== 0)) return;
-    if (!(event.target instanceof Element) || event.target.closest('.halo-activity-quiet') || !event.target.closest(HANDLE)) return;
+    const handle = event.target instanceof Element && !event.target.closest('.halo-activity-quiet') && event.target.closest(HANDLE);
+    if (!handle) return;
+    handle.setPointerCapture(event.pointerId);
     drag.current = { pointerId: event.pointerId, from: { x: event.clientX, y: event.clientY }, grabbed: { x: 0, y: 0 }, moving: false };
     motion.trackX.reset();
     motion.trackY.reset();
@@ -147,7 +149,9 @@ export function useCapsuleMove({ areaRef, capsuleRef, position, positions, onPos
       onPointerMove,
       onPointerUp: (event: PointerEvent<HTMLDivElement>) => release(event, false),
       onPointerCancel: (event: PointerEvent<HTMLDivElement>) => release(event, true),
-      onLostPointerCapture: (event: PointerEvent<HTMLDivElement>) => release(event, true),
+      onLostPointerCapture: (event: PointerEvent<HTMLDivElement>) => {
+        if (event.target === event.currentTarget) release(event, true);
+      },
       onClickCapture: (event: MouseEvent<HTMLDivElement>) => {
         if (!dragged.current || event.detail === 0) return;
         dragged.current = false;

@@ -65,6 +65,11 @@ export const specimens: Record<string, () => ReactNode> = {
       </div>
     </Specimen>
   ),
+  activity: () => (
+    <Specimen label="Activity">
+      <Line title="Start a job below">Then drag the capsule to another corner.</Line>
+    </Specimen>
+  ),
   toast: () => (
     <Specimen label="A toast">
       <Line title="Fire one from here">It launches out of the button.</Line>

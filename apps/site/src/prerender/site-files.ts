@@ -12,6 +12,7 @@ export function sitemap(): string {
 export function llms(): string {
   const filled = llmsTemplate
     .replaceAll('{{react}}', reactPeer)
+    .replaceAll('{{activity}}', String(sizes.activity))
     .replaceAll('{{toast}}', String(sizes.toast))
     .replaceAll('{{drawer}}', String(sizes.drawer))
     .replaceAll('{{popover}}', String(sizes.popover))

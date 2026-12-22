@@ -42,7 +42,7 @@ test('robots.txt points at the sitemap, which lists every route', async ({ reque
 
 test('llms.txt links every docs page as Markdown, and each one is served', async ({ request }) => {
   const llms = await (await request.get('/llms.txt')).text();
-  expect(llms).not.toMatch(/\{\{(react|toast|drawer|spring|styles|method)\}\}/);
+  expect(llms).not.toMatch(/\{\{(react|activity|toast|drawer|spring|styles|method)\}\}/);
   for (const route of docsRoutes) {
     expect(llms).toContain(absoluteUrl(route.markdown));
     const md = await request.get(route.markdown);
@@ -83,7 +83,7 @@ for (const look of looks) {
       await expect(page.locator('html')).not.toHaveAttribute('data-booting');
       await expect(page).toHaveTitle(route.title);
       if (route.path === '/') {
-        const pane = page.locator('[aria-roledescription="spring demo"]').first();
+        const pane = page.locator('.halo-activity').first();
         await expect(pane).toHaveAttribute('data-halo-world', look.world);
         await expect(pane).toHaveAttribute('data-theme', look.theme);
       }

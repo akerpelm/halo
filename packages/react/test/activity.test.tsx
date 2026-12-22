@@ -281,7 +281,7 @@ describe('moving the capsule', () => {
   };
 
   beforeAll(() => {
-    HTMLElement.prototype.setPointerCapture = () => {};
+    Element.prototype.setPointerCapture = () => {};
     HTMLElement.prototype.getBoundingClientRect = function (this: HTMLElement) {
       return new DOMRect(0, 0, this.classList.contains('halo-activity') ? 1000 : 0, this.classList.contains('halo-activity') ? 800 : 0);
     };

@@ -145,3 +145,26 @@ export const swipeParts: PropRow[] = [
   { name: 'Swipe.Actions', type: '<div>', description: "side='end' (default) is uncovered by swiping toward the start; side='start' the other way. Mirrors in right-to-left text." },
   { name: 'Swipe.Action', type: '<button>', description: 'A real button. Tab to it and the row slides open. commit makes a full swipe click it. announce is read out after it runs.' },
 ];
+
+export const activityFunctions: PropRow[] = [
+  { name: 'activity(title, options?)', type: 'ActivityJob', description: 'Starts a job and returns the calls below. Options: detail, a second line; onCancel, which adds a Cancel button to the job in the list.' },
+  { name: 'job.progress(value, detail?)', type: '0 to 1', description: 'Fills this job’s section of the edge. Leave it out when you cannot tell how far along you are.' },
+  { name: 'job.update(title, options?)', type: 'void', description: 'Changes the title while the job runs.' },
+  { name: 'job.ask(question, options?)', type: 'Promise<boolean>', description: 'Opens the capsule with two buttons and waits. Options: detail, confirm and deny. Resolves false if the job ends first.' },
+  { name: 'job.fail(title, options?)', type: 'void', description: 'Opens the capsule with the reason. Options: detail, retry and retryLabel. Retrying puts the job back to running.' },
+  { name: 'job.done(title, options?)', type: 'void', description: 'Finishes the job. The result stays until someone clears it. Options: detail and action.' },
+  { name: 'job.dismiss()', type: 'void', description: 'Takes the job away without a result.' },
+  { name: 'activity.clear()', type: 'void', description: 'Clears every finished job.' },
+];
+
+export const activityProps: PropRow[] = [
+  { name: 'defaultPosition', type: "'top-left' | 'top-center' | 'top-right' | 'bottom-left' | 'bottom-center' | 'bottom-right'", default: "'bottom-center'", description: 'Where it rests until someone moves it.' },
+  { name: 'position / onPositionChange', type: 'ActivityPosition', description: 'Control the position yourself, for example to remember it.' },
+  { name: 'positions', type: 'ActivityPosition[]', default: 'all six', description: 'The places it can be moved to. Pass an empty array to keep it still.' },
+  { name: 'contained', type: 'boolean', default: 'false', description: 'Keep it inside the nearest positioned ancestor, such as an editor panel, instead of the viewport.' },
+  { name: 'offset', type: 'number', default: '24', description: 'Distance from the edges, in px.' },
+  { name: 'hotkey', type: 'string[]', default: "['altKey', 'KeyJ']", description: 'Moves focus to the capsule. Pass an empty array to turn it off.' },
+  { name: 'label', type: 'string', default: "'Activity'", description: 'Landmark name for screen readers, and the heading of the list.' },
+  { name: 'spring', type: 'SpringInput', default: "'smooth'", description: 'Drives opening, closing and moving.' },
+  { name: 'world / theme / density', type: 'same as Toaster', description: 'Material, colour scheme, and spacing.' },
+];

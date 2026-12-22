@@ -6,6 +6,7 @@ import { Link } from '../components/link';
 import { DemoDrawer } from '../components/demo-drawer';
 import { MaterialSample } from '../components/material-sample';
 import { SpringCurve } from '../components/spring-curve';
+import { WhySprings } from '../components/why-springs';
 import { coats, motions, springChoices } from '../lib/build';
 import { demos, newDemos } from '../lib/demo-toasts';
 import { defaultDrawerConfig } from '../lib/config';
@@ -15,6 +16,7 @@ import { releaseSteps } from './comparisons';
 import { drawerParts, drawerRootProps, selectors, toastFunctions, toastOptions, toasterGroups, tokens } from './api';
 import { Plaque } from './plaque';
 import { PropTable } from './prop-table';
+import { activityPage } from './pages-activity';
 import { popoverPage, swipePage } from './pages-components';
 import { accessibilityPage, nextjsPage } from './pages-guides';
 import { migrateSonnerPage, migrateVaulPage } from './pages-migrate';
@@ -348,6 +350,7 @@ const motionPage: DocPage = {
   title: 'Motion',
   lede: 'Every move is a spring with real velocity: entering, stacking, swiping away, and springing back.',
   sections: [
+    { id: 'why', title: 'Why springs' },
     { id: 'springs', title: 'Spring presets' },
     { id: 'custom', title: 'Custom springs' },
     { id: 'entrances', title: 'Entrances and exits' },
@@ -356,6 +359,14 @@ const motionPage: DocPage = {
   ],
   body: () => (
     <>
+      <H2 id="why">Why springs</H2>
+      <P>
+        Most interface motion runs a fixed curve over a fixed time, whatever your hand was doing. A spring starts from where things are and how fast they are moving. Throw the pane,
+        then tap the lane while it is still moving.
+      </P>
+      <div className="my-6">
+        <WhySprings />
+      </div>
       <H2 id="springs">Spring presets</H2>
       <div className="my-6 grid grid-cols-2 gap-x-6 gap-y-6 sm:grid-cols-4">
         {springChoices.map((s) => (
@@ -531,6 +542,7 @@ export const docPages: readonly DocPage[] = [
   nextjsPage,
   migrateSonnerPage,
   migrateVaulPage,
+  activityPage,
   toastPage,
   drawerPage,
   popoverPage,

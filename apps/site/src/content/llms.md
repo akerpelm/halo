@@ -1,14 +1,37 @@
 # Halo (halo-ui-react)
 
-> A spring-physics Toast, Drawer, Popover and Swipe actions for React {{react}}+, on one closed-form spring engine. No dependencies besides React. Toasts announce through polite and assertive live regions and dismiss from the keyboard; the drawer is a native <dialog>; the popover uses the native popover attribute and CSS anchor positioning; swipe actions are real buttons with a keyboard path. Nine visual worlds: "dichroic" (default), "partition", "smoked", "vapor", "crystal", "ink", "opal", "mercury", "vellum", plus any you define in CSS.
+> Activity, Toast, Drawer, Popover and Swipe actions for React {{react}}+, in frosted glass on one closed-form spring engine. No dependencies besides React. Activity shows background work in one capsule and lets a job ask a question or offer a retry; toasts announce through polite and assertive live regions and dismiss from the keyboard; the drawer is a native <dialog>; the popover uses the native popover attribute and CSS anchor positioning; swipe actions are real buttons with a keyboard path. Nine visual worlds: "dichroic" (default), "partition", "smoked", "vapor", "crystal", "ink", "opal", "mercury", "vellum", plus any you define in CSS.
 
 Install: `npm i halo-ui-react`
 Styles: import `halo-ui-react/styles.css` once (e.g. in your root layout or main entry).
 Human docs: https://haloui.dev/docs/getting-started. Every docs page is also served as Markdown at its URL plus .md (for example https://haloui.dev/docs/toast.md); the full list is at the end of this file. Agent recipes: https://haloui.dev/docs/agents.
 Source: https://github.com/akerpelm/halo (MIT).
-Sizes, min+gzip: toast {{toast}} kB, drawer {{drawer}} kB, popover {{popover}} kB, swipe {{swipe}} kB (each including the springs), spring engine {{spring}} kB, styles.css {{styles}} kB. {{method}}
-Entry points: `halo-ui-react/toast`, `halo-ui-react/drawer`, `halo-ui-react/popover`, `halo-ui-react/swipe`, `halo-ui-react/spring`, or everything from `halo-ui-react`.
+Sizes, min+gzip: activity {{activity}} kB, toast {{toast}} kB, drawer {{drawer}} kB, popover {{popover}} kB, swipe {{swipe}} kB (each including the springs), spring engine {{spring}} kB, styles.css {{styles}} kB. {{method}}
+Entry points: `halo-ui-react/activity`, `halo-ui-react/toast`, `halo-ui-react/drawer`, `halo-ui-react/popover`, `halo-ui-react/swipe`, `halo-ui-react/spring`, or everything from `halo-ui-react`.
 All components are client components (the bundle starts with 'use client').
+
+## Activity
+
+For work that is still running: uploads, exports, imports, AI agents. Render `<ActivityCapsule />` once near the app root. Call `activity()` from anywhere, including outside React.
+
+```tsx
+import { ActivityCapsule, activity } from 'halo-ui-react/activity';
+
+<ActivityCapsule />
+
+const job = activity('Writing 3 reminders', { onCancel: stop });
+job.progress(0.4, '2 of 5 invoices read');
+const ok = await job.ask('Send reminders to 3 clients?', { detail: 'They owe $4,135.', confirm: 'Send reminders', deny: 'Don’t send' });
+if (ok) await sendAll();
+job.done(ok ? '3 reminders sent' : 'Reminders not sent');
+```
+
+- job.progress(value 0 to 1, detail?). Omit it when progress is unknown.
+- job.ask(question, { detail, confirm, deny }) → Promise<boolean>. Opens the capsule. Resolves false if the job ends before anyone answers.
+- job.fail(title, { detail, retry, retryLabel }). Opens the capsule. Retrying returns the job to running; keep using the same job.
+- job.done(title, { detail, action: { label, onClick } }). Stays until cleared. job.dismiss() removes a job; activity.clear() clears finished ones.
+- ActivityCapsule props: defaultPosition (default 'bottom-center'; six positions), position with onPositionChange (controlled), positions (where it may be dragged; [] keeps it still), contained (inside the nearest positioned ancestor), offset, hotkey (default Alt+J), label, spring, world, theme, density.
+Always end a job with done, fail or dismiss. Name buttons after what they do, and say why a job failed. Use a toast for news that needs no answer.
 
 ## Toast
 

@@ -1,6 +1,6 @@
 # Halo
 
-Spring-physics Toast, Drawer, Popover and Swipe actions for React, with a frosted-glass material and nine visual worlds.
+Activity, Toast, Drawer, Popover and Swipe actions for React, with a frosted-glass material and nine visual worlds. Activity (work that is still running) leads; the springs are how it moves, not the pitch.
 
 - Site: https://haloui.dev (docs, playground, showcase)
 - npm: `halo-ui-react` (0.1.0, MIT)
@@ -18,13 +18,14 @@ packages/react   halo-ui-react, the library (tsup, no runtime dependencies besid
   src/drawer/      root/ trigger/ content/ handle/ title/ description/ close/ scroll/ + index.parts.ts
   src/toast/       store/ toaster/ toast-item/ icons/
   src/popover/     root/ trigger/ popup/ (placement, motion) title/ description/ close/ + index.parts.ts
+  src/activity/    store/ (jobs, ask, retry) capsule/ (morph, move, positions, focus) ring/ views/
   src/swipe/       group/ (layout, focus) root/ (geometry, motion) content/ (drag) actions/ action/ + index.parts.ts
   src/styles.css   the material and all worlds as CSS custom properties
   test/            vitest + jsdom
 apps/site        haloui.dev (Vite, React 19, Tailwind v4)
-  src/sections/    home (hero, toast, components, directions, next steps) and the playground's four builders
+  src/sections/    home (activity story, activity section, components, directions, next steps) and the playground's four builders
   src/docs/        docs pages, search, prop tables, the mobile docs menu
-  src/components/  hanging-pane (the signature), drawer-stage, nav, and the rest
+  src/components/  capsule-glow (lights the page from the capsule's ring), demo-activity, hanging-pane (docs specimens), drawer-stage, nav, and the rest
   src/lib/         router, settings (world and theme), build config, cable simulation
   src/routes.ts    the route manifest: every path, title, description and OG image. Nav order, prerender, sitemap and llms.txt read it
   src/prerender/   head tags, sitemap, llms.txt, _headers and _redirects, and the HTML-to-Markdown converter
@@ -32,17 +33,17 @@ apps/site        haloui.dev (Vite, React 19, Tailwind v4)
 wrangler.jsonc   Cloudflare deploy config (static assets, 404.html for unknown paths)
 ```
 
-Entry points: `halo-ui-react`, `halo-ui-react/toast`, `halo-ui-react/drawer`, `halo-ui-react/popover`, `halo-ui-react/swipe`, `halo-ui-react/spring`, `halo-ui-react/styles.css`. The public API is `toast()`, `<Toaster>`, the `Drawer`, `Popover` and `Swipe` namespaces (plus a named export for every drawer, popover and swipe part, which is what works from a React Server Component), `useDrawer`, and the spring helpers. Do not change it without a version bump and a docs update.
+Entry points: `halo-ui-react`, `halo-ui-react/activity`, `halo-ui-react/toast`, `halo-ui-react/drawer`, `halo-ui-react/popover`, `halo-ui-react/swipe`, `halo-ui-react/spring`, `halo-ui-react/styles.css`. The public API is `activity()`, `<ActivityCapsule>`, `toast()`, `<Toaster>`, the `Drawer`, `Popover` and `Swipe` namespaces (plus a named export for every drawer, popover and swipe part, which is what works from a React Server Component), `useDrawer`, and the spring helpers. Do not change it without a version bump and a docs update.
 
 ## Commands
 
 ```sh
 pnpm install
 pnpm dev         # builds the library, then runs the site with library source aliased in
-pnpm test        # 92 library tests (vitest)
+pnpm test        # 123 library tests (vitest)
 pnpm typecheck
 pnpm build
-pnpm --filter haloui-site test:e2e   # 150 Playwright checks against a prerendered preview build
+pnpm --filter haloui-site test:e2e   # 172 Playwright checks against a prerendered preview build
 pnpm --filter halo-ui-react size     # after a library build: rewrite sizes.json and the size tables in both READMEs
 pnpm --filter haloui-site og         # regenerate public/og/*.png after changing a route title
 ```
@@ -84,7 +85,7 @@ Bring a library change's behaviour under test: break the code on purpose and con
 ## Gotchas
 
 - The site is prerendered (`vite build --ssr` + `scripts/prerender.mjs`) and hydrated. Never read `window`, `document`, `localStorage`, `navigator` or `matchMedia` at module level or during render: use `useSyncExternalStore` with a server snapshot, or an effect. A hydration mismatch shows up as React error #418 and fails `e2e/seo.spec.ts`.
-- During hydration, settings and media queries return their server values (Dichroic, light, motion allowed), then update. Effects that run once on mount must read the live value (see the swing-in in `hanging-pane.tsx`). `html[data-booting]` hides panes until the saved world and theme have rendered.
+- During hydration, settings and media queries return their server values (Dichroic, light, motion allowed), then update. Effects that run once on mount must read the live value. `html[data-booting]` hides panes until the saved world and theme have rendered.
 - A new page needs an entry in `src/routes.ts`. Docs pages also need a `docPages` entry with the same slug.
 
 - A `view-transition-name` makes its element a backdrop root, so frosted glass inside stops blurring the page. Persistent chrome is named only during transitions: `html:active-view-transition [style*='--vt-name']` in `apps/site/src/styles.css`.
@@ -96,6 +97,15 @@ Bring a library change's behaviour under test: break the code on purpose and con
 - `apps/site/vite.config.ts` aliases `halo-ui-react/*` to library source, and `apps/site/tsconfig.json` `paths` does the same for types. A new or moved library entry needs both, or CI's typecheck (which runs before any build) cannot find it.
 - `lib/cable.ts` is a Verlet simulation: cables are 0.994 of the rest gap so they stay taut, tension straightens them, and the pane's top edge is a surface slack can rest on. A zero-length cable must not be stepped (guarded).
 - The domain is `haloui.dev` but the package is `halo-ui-react`. When renaming, never touch `haloui.dev`.
+
+## On the `home-concept` branch (2026-12-22, not pushed)
+
+- `halo-ui-react/activity`, its docs page, and a new home page that leads with it. The section below still describes what is live.
+- The home story pins one enlarged capsule and drives a real job from the scroll position (`lib/story-job.ts`). `capsule-glow.tsx` copies the capsule's ring each frame and blurs it, so the page is only lit by what the job is doing. Its height is one screen per chapter.
+- Every `ActivityCapsule` shows the same jobs, so only one may be mounted at a time on a page: the home sections mount theirs while in view.
+- Do not deploy it before a release that contains activity: the home page tells people to `npm i halo-ui-react` for it.
+- Before that release: the capsule's built-in words ("Later", "Review", "3 running", "Move") need a way to be translated, and nothing has been tried in Safari, Firefox or on a phone.
+- Software-rendered Chromium (the Playwright default) draws a sharp ghost of the page near the edges of blurred glass. GPU rendering does not. Do not chase it.
 
 ## Current state (2026-11-25)
 

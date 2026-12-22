@@ -27,10 +27,10 @@ const doc = (group: DocGroup, slug: string, name: string, title: string, descrip
 
 export const homeRoute: Route = {
   path: '/',
-  title: 'Halo: spring-physics toast, drawer, popover and swipe actions for React',
-  description: `Spring-physics toast, drawer, popover and swipe actions for React. Takes Sonner's toast() calls, keeps Vaul's part names on a native dialog, no dependencies.`,
+  title: 'Halo: show people what’s still running, in React',
+  description: 'A React component for background work. Uploads, exports and AI agents report progress, ask questions and offer a retry in one small capsule. No dependencies.',
   ogImage: '/og/home.png',
-  ogAlt: 'Halo: spring-physics toast, drawer, popover and swipe actions for React',
+  ogAlt: 'Halo: show people what’s still running, in React',
 };
 
 export const docsRoutes: readonly DocRoute[] = [
@@ -61,6 +61,13 @@ export const docsRoutes: readonly DocRoute[] = [
     'Migrate from Vaul',
     'Vaul alternative: migrating to Halo’s drawer · Halo',
     "Vaul is unmaintained. Halo's drawer keeps its part names and snap points on a native dialog: delete Portal and Overlay, rename three props, and check what doesn't carry over.",
+  ),
+  doc(
+    'Components',
+    'activity',
+    'Activity',
+    'Activity for React: progress, questions and retries · Halo',
+    'Show background work in one small capsule. Jobs report progress, ask a question and await the answer, or fail with a retry. Drag it to any of six places.',
   ),
   doc(
     'Components',

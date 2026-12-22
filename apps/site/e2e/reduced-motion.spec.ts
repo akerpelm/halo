@@ -2,26 +2,37 @@ import { expect, test, type Page } from '@playwright/test';
 import { mainNav, openPage } from './site';
 import { lastTransition, recordViewTransitions } from './view-transitions';
 
-const heroPaneTransform = (page: Page) =>
-  page.locator('[aria-roledescription="spring demo"]').first().evaluate((el) => (el as HTMLElement).style.transform);
-
-const atRest = /^(|translate3d\(0px, 0px, 0px\) rotate\(0deg\))$/;
+const capsuleSizeWhileOpening = async (page: Page) => {
+  await openPage(page, '/docs/activity');
+  const demo = page.getByRole('group', { name: 'Start a job' });
+  await demo.evaluate((el) => el.scrollIntoView({ block: 'center', behavior: 'instant' }));
+  await page.locator('.halo-activity').waitFor({ state: 'attached' });
+  await demo.getByRole('button', { name: 'Export Q4' }).click();
+  await page.locator('.halo-activity-pill').waitFor();
+  await page.waitForTimeout(700);
+  return page.evaluate(async () => {
+    const glass = document.querySelector<HTMLElement>('.halo-activity-glass');
+    document.querySelector<HTMLElement>('.halo-activity-pill')?.click();
+    let scaled = false;
+    for (let frame = 0; frame < 12; frame++) {
+      await new Promise(requestAnimationFrame);
+      scaled ||= glass?.style.transform !== '';
+    }
+    return scaled ? 'grows' : 'jumps';
+  });
+};
 
 test.describe('with motion', () => {
-  test('the hero pane swings in from the side', async ({ page }) => {
-    await openPage(page, '/');
-    await expect.poll(() => heroPaneTransform(page)).toContain('-300px');
+  test('the activity capsule grows into its list', async ({ page }) => {
+    expect(await capsuleSizeWhileOpening(page)).toBe('grows');
   });
 });
 
 test.describe('with reduced motion', () => {
   test.use({ reducedMotion: 'reduce' });
 
-  test('the hero pane starts at rest', async ({ page }) => {
-    await openPage(page, '/');
-    expect(await heroPaneTransform(page)).toMatch(atRest);
-    await page.waitForTimeout(900);
-    expect(await heroPaneTransform(page)).toMatch(atRest);
+  test('the activity capsule opens at once', async ({ page }) => {
+    expect(await capsuleSizeWhileOpening(page)).toBe('jumps');
   });
 
   test('page transitions run instantly', async ({ page }) => {
