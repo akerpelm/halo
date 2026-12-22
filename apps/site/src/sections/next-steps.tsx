@@ -3,7 +3,7 @@ import { Link } from '../components/link';
 import { cn } from '../lib/cn';
 
 const doors = [
-  { title: 'Build your own', body: 'Pick a toast, drawer, popover or swipe row, layer it up, and take the code or an agent prompt.', href: '/playground', cta: 'Open the playground' },
+  { title: 'Build your own', body: 'Design a capsule, toast, drawer, popover or swipe row, and take the code or an agent prompt.', href: '/playground', cta: 'Open the playground' },
   { title: 'Pick a world', body: 'Nine glass worlds, each in light and dark, or write your own in CSS.', href: '/docs/worlds', cta: 'Worlds' },
   { title: 'Hand it to an agent', body: 'One plain-text file with the whole API, plus prompts for background work, AI agents and migrations.', href: '/docs/agents', cta: 'For agents' },
 ] as const;

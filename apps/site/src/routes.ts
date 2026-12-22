@@ -67,7 +67,7 @@ export const docsRoutes: readonly DocRoute[] = [
     'activity',
     'Activity',
     'Activity for React: progress, questions and retries · Halo',
-    'Show background work in one small capsule. Uploads, exports and AI agents report progress, ask a question, or offer a retry. Drag it to any of six places.',
+    'Show background work in one small capsule. Uploads, exports and AI agents report progress, ask for a choice or a typed reply, and offer a retry. Drag it to any of six places.',
   ),
   doc(
     'Components',
@@ -143,8 +143,8 @@ export const docGroups = docsRoutes.reduce<{ group: DocGroup; routes: DocRoute[]
 
 export const playgroundRoute: Route = {
   path: '/playground',
-  title: 'Playground: build a toast, drawer, popover or swipe row · Halo',
-  description: 'Build a toast, drawer, popover or swipe actions: layer on worlds, springs and placement, then copy the code or an agent prompt.',
+  title: 'Playground: design a capsule, toast or drawer · Halo',
+  description: 'Set the shape, size, colours and corners of an activity capsule, or build a toast, drawer, popover or swipe row, then copy the code or an agent prompt.',
   ogImage: '/og/playground.png',
   ogAlt: 'The Halo playground',
 };

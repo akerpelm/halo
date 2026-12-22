@@ -18,12 +18,12 @@ packages/react   halo-ui-react, the library (tsup, no runtime dependencies besid
   src/drawer/      root/ trigger/ content/ handle/ title/ description/ close/ scroll/ + index.parts.ts
   src/toast/       store/ toaster/ toast-item/ icons/
   src/popover/     root/ trigger/ popup/ (placement, motion) title/ description/ close/ + index.parts.ts
-  src/activity/    store/ (jobs, ask, retry) capsule/ (morph, move, positions, focus) ring/ views/
+  src/activity/    look/ (labels, icons, class names) store/ (jobs, ask, retry) capsule/ (morph, move, positions, focus) ring/ views/
   src/swipe/       group/ (layout, focus) root/ (geometry, motion) content/ (drag) actions/ action/ + index.parts.ts
   src/styles.css   the material and all worlds as CSS custom properties
   test/            vitest + jsdom
 apps/site        haloui.dev (Vite, React 19, Tailwind v4)
-  src/sections/    home (activity story, several jobs, agent, position, code, components, directions, next steps) and the playground's four builders
+  src/sections/    home (activity story, several jobs, agent, position, look, code, components, directions, ideas, next steps) and the playground's five builders
   src/docs/        docs pages, search, prop tables, the mobile docs menu
   src/components/  capsule-glow (lights the page from the capsule's ring), demo-activity, demo-agent and demo-position (home and the Activity page), drawer-stage, nav, and the rest
   src/lib/         router, settings (world and theme), build config, code highlighting
@@ -40,10 +40,10 @@ Entry points: `halo-ui-react`, `halo-ui-react/activity`, `halo-ui-react/toast`, 
 ```sh
 pnpm install
 pnpm dev         # builds the library, then runs the site with library source aliased in
-pnpm test        # 124 library tests (vitest)
+pnpm test        # 130 library tests (vitest)
 pnpm typecheck
 pnpm build
-pnpm --filter haloui-site test:e2e   # 178 Playwright checks against a prerendered preview build
+pnpm --filter haloui-site test:e2e   # 184 Playwright checks against a prerendered preview build
 pnpm --filter halo-ui-react size     # after a library build: rewrite sizes.json and the size tables in both READMEs
 pnpm --filter haloui-site og         # regenerate public/og/*.png after changing a route title
 ```
@@ -85,7 +85,7 @@ Bring a library change's behaviour under test: break the code on purpose and con
 ## Gotchas
 
 - The site is prerendered (`vite build --ssr` + `scripts/prerender.mjs`) and hydrated. Never read `window`, `document`, `localStorage`, `navigator` or `matchMedia` at module level or during render: use `useSyncExternalStore` with a server snapshot, or an effect. A hydration mismatch shows up as React error #418 and fails `e2e/seo.spec.ts`.
-- During hydration, settings and media queries return their server values (Dichroic, light, motion allowed), then update. Effects that run once on mount must read the live value. `html[data-booting]` hides panes until the saved world and theme have rendered.
+- During hydration, settings and media queries return their server values (Dichroic, dark, motion allowed), then update. Effects that run once on mount must read the live value. `html[data-booting]` hides panes until the saved world and theme have rendered.
 - A new page needs an entry in `src/routes.ts`. Docs pages also need a `docPages` entry with the same slug.
 
 - A `view-transition-name` makes its element a backdrop root, so frosted glass inside stops blurring the page. Persistent chrome is named only during transitions: `html:active-view-transition [style*='--vt-name']` in `apps/site/src/styles.css`.
@@ -106,7 +106,13 @@ Bring a library change's behaviour under test: break the code on purpose and con
 - The agent demo is scripted (`lib/agent-job.ts`) and says so on the page. The site has no model or search behind it.
 - Search and the docs and playground chunks load on demand. After a deploy an open tab can ask for a file that is gone: search offers a reload, and pages reload once by themselves (`lib/lazy-surfaces.ts`).
 - Do not deploy it before a release that contains activity: the home page tells people to `npm i halo-ui-react` for it.
-- Before that release: the capsule's built-in words ("Later", "Review", "3 running", "Move") need a way to be translated, and nothing has been tried in Safari, Firefox or on a phone.
+- Before that release: nothing has been tried in Safari, Firefox or on a real phone.
+- The site opens dark unless someone picked light (owner, 2026-12-22); it does not follow the system setting. The OG cards are dark too.
+- The capsule's look is props (`shape`, `radius`, `coat`, `icons`, `labels`, `classNames`, `renderClosed`) plus the `--halo-activity-*` and `--halo-ring-*` custom properties. Every built-in word lives in `activity/look/labels.ts`: never type one into a view.
+- `shape="circle"` applies only while nobody is needed; a waiting job always gets words.
+- A finishing ring aims past the end and stops there (`CLOSE_AIM`), because a spring that settles on 100% creeps through the last few percent.
+- `capsule-glow.tsx` holds a second copy of the ring, so scope selectors in tests to `.halo-activity-capsule`.
+- "Where this could go" on the home page lists ideas that do not exist. Keep it labelled that way and without dates.
 - Software-rendered Chromium (the Playwright default) draws a sharp ghost of the page near the edges of blurred glass. GPU rendering does not. Do not chase it.
 
 ## Current state (2026-11-25)

@@ -1,32 +1,35 @@
+import { cx } from '../../utils/cx';
 import { percent } from '../capsule/summary';
+import { useLook } from '../look/look';
 import { type ActivityRecord, activityStore } from '../store/activity-store';
 import { Question } from './question';
 import { StatusIcon } from './status-icon';
 
 export function RowButtons({ job }: { job: ActivityRecord }) {
+  const { labels, classNames } = useLook();
   const { id, status, retry, action, onCancel } = job;
   const cancellable = status === 'running' && onCancel;
   if (!retry && !action && !cancellable && status !== 'failed') return null;
   return (
     <div className="halo-activity-buttons">
       {retry && (
-        <button type="button" className="halo-activity-button" data-primary="" onClick={() => activityStore.retry(id)}>
+        <button type="button" className={cx('halo-activity-button', classNames.button, classNames.primaryButton)} data-primary="" onClick={() => activityStore.retry(id)}>
           {retry.label}
         </button>
       )}
       {status === 'failed' && (
-        <button type="button" className="halo-activity-button" onClick={() => activityStore.remove(id)}>
-          Dismiss
+        <button type="button" className={cx('halo-activity-button', classNames.button)} onClick={() => activityStore.remove(id)}>
+          {labels.dismiss}
         </button>
       )}
       {action && (
-        <button type="button" className="halo-activity-button" onClick={action.onClick}>
+        <button type="button" className={cx('halo-activity-button', classNames.button)} onClick={action.onClick}>
           {action.label}
         </button>
       )}
       {cancellable && (
-        <button type="button" className="halo-activity-button" aria-label={`Cancel: ${job.title}`} onClick={() => activityStore.cancel(id)}>
-          Cancel
+        <button type="button" className={cx('halo-activity-button', classNames.button)} aria-label={labels.cancelJob(job.title)} onClick={() => activityStore.cancel(id)}>
+          {labels.cancel}
         </button>
       )}
     </div>
@@ -34,6 +37,7 @@ export function RowButtons({ job }: { job: ActivityRecord }) {
 }
 
 export function Row({ job }: { job: ActivityRecord }) {
+  const { classNames } = useLook();
   if (job.question) {
     return (
       <li className="halo-activity-row" data-status="asking">
@@ -45,7 +49,7 @@ export function Row({ job }: { job: ActivityRecord }) {
   return (
     <li className="halo-activity-row" data-status={job.status}>
       <div className="halo-activity-row-head">
-        <span className="halo-activity-title">{job.title}</span>
+        <span className={cx('halo-activity-title', classNames.title)}>{job.title}</span>
         {measured ? <span className="halo-activity-note">{percent(job.progress ?? 0)}</span> : <StatusIcon status={job.status} />}
       </div>
       {measured && (
@@ -53,7 +57,7 @@ export function Row({ job }: { job: ActivityRecord }) {
           <div style={{ transform: `scaleX(${job.progress})` }} />
         </div>
       )}
-      {job.detail && <p className="halo-activity-detail">{job.detail}</p>}
+      {job.detail && <p className={cx('halo-activity-detail', classNames.detail)}>{job.detail}</p>}
       <RowButtons job={job} />
     </li>
   );

@@ -1,8 +1,8 @@
 import { type RefObject, useEffect, useRef } from 'react';
-import { useSettings } from '../lib/settings';
+
+const COATS = ['--halo-coat-a', '--halo-coat-b', '--halo-coat-c'] as const;
 
 export function CapsuleGlow({ hostRef }: { hostRef: RefObject<HTMLElement | null> }) {
-  const { world, theme } = useSettings();
   const glowRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -15,6 +15,7 @@ export function CapsuleGlow({ hostRef }: { hostRef: RefObject<HTMLElement | null
       if (!glow || !host) return;
       const capsule = host.querySelector<HTMLElement>('.halo-activity-capsule');
       const ring = capsule?.querySelector('.halo-activity-ring');
+      const source = capsule?.closest<HTMLElement>('.halo-activity');
       const next = capsule && ring && capsule.dataset.view !== 'list' ? ring.outerHTML : '';
       if (capsule && next) {
         const from = host.getBoundingClientRect();
@@ -22,10 +23,15 @@ export function CapsuleGlow({ hostRef }: { hostRef: RefObject<HTMLElement | null
         const scale = from.width / host.offsetWidth || 1;
         glow.style.transform = `translate(${(at.left - from.left) / scale}px, ${(at.top - from.top) / scale}px)`;
       }
-      if (next === drawn) return;
-      drawn = next;
+      const look = source ? [source.dataset.haloWorld, source.dataset.theme, ...COATS.map((coat) => source.style.getPropertyValue(coat))] : [];
+      const drawing = next && `${look.join()}${next}`;
+      if (drawing === drawn) return;
+      drawn = drawing;
       glow.dataset.lit = String(next !== '');
-      if (!capsule || !next) return;
+      if (!capsule || !source || !next) return;
+      glow.dataset.haloWorld = source.dataset.haloWorld;
+      glow.dataset.theme = source.dataset.theme;
+      for (const coat of COATS) glow.style.setProperty(coat, source.style.getPropertyValue(coat));
       glow.style.width = `${capsule.offsetWidth}px`;
       glow.style.height = `${capsule.offsetHeight}px`;
       for (const layer of glow.children) layer.innerHTML = next;
@@ -35,7 +41,7 @@ export function CapsuleGlow({ hostRef }: { hostRef: RefObject<HTMLElement | null
   }, [hostRef]);
 
   return (
-    <div ref={glowRef} className="halo capsule-glow" data-halo-world={world} data-theme={theme} aria-hidden>
+    <div ref={glowRef} className="halo capsule-glow" aria-hidden>
       <div className="capsule-glow-far" />
       <div className="capsule-glow-near" />
     </div>

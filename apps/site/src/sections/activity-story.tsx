@@ -17,7 +17,7 @@ export function ActivityStory() {
   const capsuleRef = useRef<HTMLDivElement>(null);
   const [answer, setAnswer] = useState<Answer>('waiting');
   const [progress, setProgress] = useState(FIRST_PROGRESS);
-  const inView = useInView(sectionRef);
+  const inView = useInView(sectionRef, '-40% 0px -50% 0px');
 
   useEffect(() => {
     if (!inView) return;
@@ -47,14 +47,16 @@ export function ActivityStory() {
 
   return (
     <section ref={sectionRef} id="top" aria-labelledby="hero-heading" className="relative -mt-16 overflow-x-clip">
-      <div className="pointer-events-none sticky top-0 z-[3] -mb-[100svh] h-svh">
-        <div ref={capsuleRef} className="story-capsule">
-          {inView && (
-            <>
-              <CapsuleGlow hostRef={capsuleRef} />
-              <ActivityCapsule contained position="top-center" positions={[]} offset={0} world={world} theme={theme} spring="gentle" />
-            </>
-          )}
+      <div className="pointer-events-none absolute inset-0 z-[3]">
+        <div className="sticky top-0 h-svh">
+          <div ref={capsuleRef} className="story-capsule">
+            {inView && (
+              <>
+                <CapsuleGlow hostRef={capsuleRef} />
+                <ActivityCapsule contained position="top-center" positions={[]} offset={0} world={world} theme={theme} spring="gentle" />
+              </>
+            )}
+          </div>
         </div>
       </div>
 

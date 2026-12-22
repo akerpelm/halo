@@ -16,7 +16,7 @@ function card(title: string, eyebrow: string) {
       <svg viewBox="0 0 28 10" width="56" height="20"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="0.35"><stop offset="0" stop-color="oklch(80% 0.14 198)"/><stop offset="0.55" stop-color="oklch(69% 0.22 332)"/><stop offset="1" stop-color="oklch(85% 0.14 78)"/></linearGradient></defs><path d="M1 1A13 8 0 0 0 27 1A13 3.6 0 0 1 1 1Z" fill="url(#g)"/></svg>
       <span style="font-family:var(--font-display);font-weight:600;font-size:38px;letter-spacing:-0.02em">halo</span>
     </div>
-    <div data-halo-world="dichroic" data-theme="light" class="halo halo-surface" style="position:absolute;left:72px;right:72px;top:168px;bottom:120px;--halo-radius:32px;padding:56px 60px;display:flex;flex-direction:column;justify-content:center">
+    <div data-halo-world="dichroic" data-theme="dark" class="halo halo-surface" style="position:absolute;left:72px;right:72px;top:168px;bottom:120px;--halo-radius:32px;padding:56px 60px;display:flex;flex-direction:column;justify-content:center">
       <p style="margin:0 0 18px;font-family:var(--font-mono);font-size:22px;color:var(--ink-faint)">${escape(eyebrow)}</p>
       <p style="margin:0;max-width:20ch;font-family:var(--font-display);font-weight:600;font-size:68px;line-height:1.02;letter-spacing:-0.035em;color:var(--ink);text-wrap:balance">${escape(title)}</p>
     </div>
@@ -31,7 +31,7 @@ test.use({ viewport: { width: 1200, height: 630 }, deviceScaleFactor: 1, reduced
 
 for (const route of routes) {
   test(`og image for ${route.path}`, async ({ page }) => {
-    await page.addInitScript(() => localStorage.setItem('halo-site', JSON.stringify({ world: 'dichroic', theme: 'light' })));
+    await page.addInitScript(() => localStorage.setItem('halo-site', JSON.stringify({ world: 'dichroic', theme: 'dark' })));
     await page.goto('/404.html');
     const title = route === homeRoute ? 'Show people what’s still running.' : route.ogAlt;
     const eyebrow = route.path.startsWith('/docs') ? `haloui.dev${route.path}` : 'npm i halo-ui-react';

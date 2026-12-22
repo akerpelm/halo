@@ -3,7 +3,7 @@ import { type ActivityJob, activity } from 'halo-ui-react/activity';
 export type AgentStep = { id: string; text: string };
 export type AgentPlan = 'May 12' | 'May 19';
 
-type AgentEvents = { onStep: (step: AgentStep) => void; onPlan: (plan: AgentPlan) => void; onRead: () => void; onEnd: () => void };
+type AgentEvents = { onStep: (step: AgentStep) => void; onPlan: (plan: AgentPlan, note: string) => void; onRead: () => void; onEnd: () => void };
 
 const PAGES = 6;
 
@@ -43,13 +43,25 @@ export function createAgentJob({ onStep, onPlan, onRead, onEnd }: AgentEvents) {
     const plan: AgentPlan = first ? 'May 12' : 'May 19';
     step('answer', `You picked ${plan}`);
 
+    running.update('Checking the booking');
+    running.progress(0.7);
+    await wait(900);
+    if (stopped) return;
+    const note = await running.askText('Anything the venue should know?', {
+      detail: 'It goes in the booking request.',
+      placeholder: 'Two of us are vegetarian…',
+      suggestions: ['We need a quiet room', 'No, that’s all'],
+    });
+    if (stopped || note === null) return;
+    step('note', `You said “${note}”`);
+
     running.update('Writing the plan');
     for (let part = 1; part <= 8 && !stopped; part += 1) {
-      running.progress(0.6 + part * 0.05);
+      running.progress(0.7 + part * 0.0375);
       await wait(220);
     }
     if (stopped) return;
-    onPlan(plan);
+    onPlan(plan, note === 'No, that’s all' ? '' : note);
     onEnd();
     running.done('Plan ready', { detail: `Sala Norte, ${plan}`, action: { label: 'Read the plan', onClick: onRead } });
   }

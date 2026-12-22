@@ -4,9 +4,9 @@ import { type SpringInput, resolveSpring } from '../../spring/spring-config';
 import { PIXEL_PRECISION, createSpringValue } from '../../spring/spring-value';
 import { type ActivityPosition, sidesOf } from './positions';
 
-const RADIUS = 29;
-const REVEAL_FROM = 0.6;
-const REVEAL_SPAN = 0.35;
+const REVEAL = { growing: { from: 0.6, span: 0.35 }, shrinking: { from: 0.32, span: 0.4 } } as const;
+
+const isClosedView = (view: string | undefined) => view === 'pill' || view === 'circle';
 
 type Parts = {
   capsuleRef: RefObject<HTMLDivElement | null>;
@@ -27,6 +27,9 @@ export function useCapsuleMorph({ capsuleRef, glassRef, contentRef, ringRef }: P
 
   const [morph] = useState(() => {
     let layout = { width: 0, height: 0 };
+    let corner = 0;
+    let view: string | undefined;
+    let swapped = false;
 
     const paint = () => {
       const [glass, content, ring] = [glassRef.current, contentRef.current, ringRef.current];
@@ -34,17 +37,19 @@ export function useCapsuleMorph({ capsuleRef, glassRef, contentRef, ringRef }: P
       const w = Math.max(1, width.get());
       const h = Math.max(1, height.get());
       const [sx, sy] = [w / layout.width, h / layout.height];
-      const radius = Math.min(RADIUS, h / 2);
+      const radius = Math.min(corner, w / 2, h / 2);
       const { y, along } = sidesOf(live.current.position);
       glass.style.transform = sx === 1 && sy === 1 ? '' : `scale(${sx}, ${sy})`;
       glass.style.borderRadius = `${radius / sx}px / ${radius / sy}px`;
-      content.style.opacity = String(clamp((Math.min(sx, sy) - REVEAL_FROM) / REVEAL_SPAN, 0, 1));
+      const { from, span } = sx < 1 || sy < 1 ? REVEAL.growing : REVEAL.shrinking;
+      content.style.opacity = swapped ? String(clamp((Math.min(sx, sy, 1 / sx, 1 / sy) - from) / span, 0, 1)) : '';
       const left = (layout.width - w) * along;
       const top = y === 'bottom' ? layout.height - h : 0;
       const fit = Math.min(1, sx);
       const hidden = Math.max(0, layout.height - h / fit);
       const growing = sx < 1 || sy < 1;
-      content.style.transform = growing ? `translate(${Math.max(0, left)}px, ${Math.max(0, top)}px) scale(${fit})` : '';
+      const lift = isClosedView(view) && sy > 1 ? top + (h - layout.height) / 2 : Math.max(0, top);
+      content.style.transform = growing || lift !== 0 ? `translate(${Math.max(0, left)}px, ${lift}px) scale(${fit})` : '';
       content.style.clipPath = growing ? `inset(0 0 ${hidden}px 0 round ${radius / fit}px)` : '';
       ring.style.setProperty('--halo-ring-x', `${left}px`);
       ring.style.setProperty('--halo-ring-y', `${top}px`);
@@ -61,9 +66,15 @@ export function useCapsuleMorph({ capsuleRef, glassRef, contentRef, ringRef }: P
         const capsule = capsuleRef.current;
         if (!capsule) return;
         const next = { width: capsule.offsetWidth, height: capsule.offsetHeight };
+        const nextCorner = Number.parseFloat(getComputedStyle(capsule).borderTopLeftRadius) || 0;
+        const reshaped = nextCorner !== corner;
+        corner = nextCorner;
+        if (reshaped) paint();
         if (next.width === 0 || (next.width === layout.width && next.height === layout.height)) return;
         const appearing = layout.width === 0;
         layout = next;
+        swapped = capsule.dataset.view !== view;
+        view = capsule.dataset.view;
         if (appearing || live.current.reducedMotion) {
           width.set(next.width);
           height.set(next.height);

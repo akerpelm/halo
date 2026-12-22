@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import type { BuilderOutputKind } from '../components/builder-output';
 import { Segmented } from '../components/segmented';
-import type { BuildConfig } from '../lib/build';
+import { type BuildConfig, PLAIN } from '../lib/build';
+import { ActivityBuilder } from './activity-builder';
 import { DrawerBuilder } from './drawer-builder';
 import { PopoverBuilder } from './popover-builder';
 import { SwipeBuilder } from './swipe-builder';
@@ -9,17 +10,20 @@ import { ToastBuilder } from './toast-builder';
 
 type PlaygroundProps = { build: BuildConfig; onBuild: (config: BuildConfig) => void };
 
-type Component = 'toast' | 'drawer' | 'popover' | 'swipe';
+type Component = 'activity' | 'toast' | 'drawer' | 'popover' | 'swipe';
 
 const intros: Record<Component, string> = {
+  activity: 'Set its shape, size, colours and corners',
   toast: 'Start from the plainest toast, layer it up',
   drawer: 'Pick an edge, detents, and a spring',
   popover: 'Pick a side, an alignment, and a spring',
   swipe: 'Pick the action edges, full swipe, and a spring',
 };
 
+const isPlain = (build: BuildConfig) => JSON.stringify({ ...build, world: PLAIN.world }) === JSON.stringify(PLAIN);
+
 export function Playground({ build, onBuild }: PlaygroundProps) {
-  const [component, setComponent] = useState<Component>('toast');
+  const [component, setComponent] = useState<Component>(() => (isPlain(build) ? 'activity' : 'toast'));
   const [output, setOutput] = useState<BuilderOutputKind>('code');
 
   return (
@@ -34,10 +38,11 @@ export function Playground({ build, onBuild }: PlaygroundProps) {
         <Segmented
           label="Building"
           hideLabel
-          className="w-full sm:w-[400px]"
+          className="w-full sm:w-[480px]"
           value={component}
           onChange={setComponent}
           options={[
+            { value: 'activity', label: 'Activity' },
             { value: 'toast', label: 'Toast' },
             { value: 'drawer', label: 'Drawer' },
             { value: 'popover', label: 'Popover' },
@@ -46,6 +51,7 @@ export function Playground({ build, onBuild }: PlaygroundProps) {
         />
       </div>
       <div className="rounded-[24px] shadow-[inset_0_0_0_1px_var(--line)]">
+        {component === 'activity' && <ActivityBuilder output={output} onOutput={setOutput} />}
         {component === 'toast' && <ToastBuilder config={build} onChange={onBuild} output={output} onOutput={setOutput} />}
         {component === 'drawer' && <DrawerBuilder output={output} onOutput={setOutput} />}
         {component === 'popover' && <PopoverBuilder output={output} onOutput={setOutput} />}

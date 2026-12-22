@@ -17,7 +17,7 @@ export function DemoAgent() {
   const planRef = useRef<HTMLParagraphElement>(null);
   const [visit, setVisit] = useState(0);
   const [steps, setSteps] = useState<readonly AgentStep[]>([]);
-  const [plan, setPlan] = useState<AgentPlan | null>(null);
+  const [plan, setPlan] = useState<{ day: AgentPlan; note: string } | null>(null);
   const [working, setWorking] = useState(false);
   const inView = useInView(stageRef);
 
@@ -28,7 +28,7 @@ export function DemoAgent() {
     setWorking(true);
     const agent = createAgentJob({
       onStep: (step) => setSteps((seen) => [...seen, step]),
-      onPlan: setPlan,
+      onPlan: (day, note) => setPlan({ day, note }),
       onRead: () => planRef.current?.focus(),
       onEnd: () => setWorking(false),
     });
@@ -37,7 +37,7 @@ export function DemoAgent() {
   }, [inView, visit]);
 
   return (
-    <div ref={stageRef} className="relative min-h-[600px] overflow-hidden rounded-[28px] bg-wall-deep/40 px-4 py-5 shadow-[inset_0_0_0_1px_var(--line)] sm:min-h-[560px] sm:px-7 sm:py-6">
+    <div ref={stageRef} className="relative min-h-[660px] overflow-hidden rounded-[28px] bg-wall-deep/40 px-4 py-5 shadow-[inset_0_0_0_1px_var(--line)] sm:min-h-[620px] sm:px-7 sm:py-6">
       <div className="flex items-center justify-between gap-3">
         <p className="m-0 text-label font-medium text-ink-soft">Your app, with an agent in it</p>
         <Button size="sm" disabled={working} onClick={() => setVisit((count) => count + 1)}>
@@ -56,8 +56,9 @@ export function DemoAgent() {
         ))}
       </ul>
       {plan && (
-        <p ref={planRef} tabIndex={-1} className="mt-5 mb-0 max-w-[52ch] rounded-lg text-body leading-[1.55]">
-          {PLANS[plan]}
+        <p ref={planRef} tabIndex={-1} className="mt-5 mb-0 max-w-[52ch] rounded-lg text-body leading-[1.55] break-words">
+          {PLANS[plan.day]}
+          {plan.note && ` Your note for the venue: “${plan.note}”.`}
         </p>
       )}
       {inView && (

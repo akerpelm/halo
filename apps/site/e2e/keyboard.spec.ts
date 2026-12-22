@@ -10,7 +10,7 @@ for (const path of auditedPaths) {
   });
 }
 
-for (const builder of ['Drawer', 'Popover', 'Swipe']) {
+for (const builder of ['Toast', 'Drawer', 'Popover', 'Swipe']) {
   test(`every tab stop in the ${builder} builder shows a focus ring`, async ({ page }) => {
     await openPage(page, '/playground');
     await page.getByRole('group', { name: 'Building' }).getByText(builder, { exact: true }).click();

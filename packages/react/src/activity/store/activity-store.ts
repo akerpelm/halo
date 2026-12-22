@@ -1,12 +1,17 @@
 export type ActivityStatus = 'running' | 'asking' | 'failed' | 'done';
 
-export type ActivityQuestion = {
+type AnyQuestion = {
   text: string;
   detail?: string;
-  confirm: string;
-  deny: string;
-  resolve: (answer: boolean) => void;
+  /** Called with nothing when the job ends before anyone answers. */
+  settle: (answer?: boolean | string) => void;
 };
+
+export type ChoiceQuestion = AnyQuestion & { kind: 'choice'; confirm: string; deny: string };
+
+export type ReplyQuestion = AnyQuestion & { kind: 'reply'; placeholder?: string; submit: string; suggestions: readonly string[] };
+
+export type ActivityQuestion = ChoiceQuestion | ReplyQuestion;
 
 export type ActivityButton = { label: string; onClick: () => void };
 
@@ -24,6 +29,8 @@ export type ActivityRecord = {
   /** Set while the job waits for someone, and higher for each new wait, so the oldest is dealt with first. */
   attention?: number;
   question?: ActivityQuestion;
+  /** A reply being typed. Kept here so putting the question aside does not lose it. */
+  draft?: string;
   retry?: ActivityButton;
   action?: ActivityButton;
   onCancel?: () => void;
@@ -45,7 +52,7 @@ function emit(next: readonly ActivityRecord[]) {
   jobs = next;
   for (const listener of listeners) listener();
   for (const { id, question } of previous) {
-    if (question && next.find((job) => job.id === id)?.question !== question) question.resolve(false);
+    if (question && next.find((job) => job.id === id)?.question !== question) question.settle();
   }
 }
 
@@ -75,9 +82,9 @@ export const activityStore = {
     emit(jobs.map((job) => (job.id === id ? { ...job, ...patch } : job)));
   },
 
-  answer(id: number, answer: boolean) {
-    activityStore.get(id)?.question?.resolve(answer);
-    activityStore.patch(id, { status: 'running', attention: undefined, question: undefined });
+  answer(id: number, answer: boolean | string) {
+    activityStore.get(id)?.question?.settle(answer);
+    activityStore.patch(id, { status: 'running', attention: undefined, question: undefined, draft: undefined });
   },
 
   retry(id: number) {

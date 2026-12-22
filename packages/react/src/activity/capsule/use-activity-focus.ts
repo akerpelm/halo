@@ -26,7 +26,8 @@ export function useActivityFocus(rootRef: RefObject<HTMLElement | null>, panelRe
     const onKeyDown = (event: KeyboardEvent) => {
       if (!isPressed(hotkey, event) || !panelRef.current) return;
       event.preventDefault();
-      panelRef.current.focus({ preventScroll: true });
+      const field = panelRef.current.querySelector<HTMLElement>('.halo-activity-input');
+      (field ?? panelRef.current).focus({ preventScroll: true });
     };
     document.addEventListener('keydown', onKeyDown);
     return () => document.removeEventListener('keydown', onKeyDown);

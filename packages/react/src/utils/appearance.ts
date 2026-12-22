@@ -21,6 +21,9 @@ export function radiusPx(radius: HaloRadius | undefined, cap = Number.POSITIVE_I
   return Math.min(typeof radius === 'number' ? radius : RADIUS[radius], cap);
 }
 
+export const coatStyle = (coat: readonly [string, string, string] | undefined): CSSProperties =>
+  coat ? ({ '--halo-coat-a': coat[0], '--halo-coat-b': coat[1], '--halo-coat-c': coat[2] } as CSSProperties) : {};
+
 export function radiusStyle(property: string, radius: HaloRadius | undefined, cap?: number): CSSProperties {
   const px = radiusPx(radius, cap);
   return px === undefined ? {} : ({ [property]: `${px}px` } as CSSProperties);

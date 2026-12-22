@@ -100,15 +100,103 @@ test('dragging shows the spot, lands there and does not open the list', async ({
     .toEqual([0, 0]);
 });
 
-test('an agent asks for a date and uses the answer', async ({ page }) => {
+test('an agent asks for a date and a note, and uses both', async ({ page }) => {
   await openPage(page, '/');
   const section = page.locator('#agents');
   await section.getByRole('button', { name: 'Run it again' }).evaluate((el) => el.closest('.relative')?.scrollIntoView({ block: 'center', behavior: 'instant' }));
-  await capsule(page).getByRole('button', { name: 'May 19' }).click({ timeout: 12_000 });
+  await expect(capsule(page)).toHaveAttribute('data-view', 'attention', { timeout: 12_000 });
+  await page.waitForTimeout(800);
+  await capsule(page).getByRole('button', { name: 'May 19' }).click();
   await expect(section.getByText('You picked May 19')).toBeVisible();
+  const field = capsule(page).getByRole('textbox', { name: 'Anything the venue should know?' });
+  await field.fill('Two vegetarians');
+  await field.press('Enter');
   await capsule(page).getByRole('button', { name: 'Plan ready' }).click();
   await capsule(page).getByRole('button', { name: 'Read the plan' }).click();
-  await expect(section.getByText(/Sala Norte on May 19/)).toBeFocused();
+  await expect(section.getByText(/Sala Norte on May 19.*Two vegetarians/)).toBeFocused();
+});
+
+test('the light around the capsule follows its edge', async ({ page }) => {
+  await openPage(page, '/');
+  await expect(page.locator('#top .capsule-glow')).toHaveAttribute('data-lit', 'true');
+  const drawn = () => page.locator('#top .capsule-glow-near .halo-activity-fill').evaluate((el) => (el instanceof SVGGraphicsElement ? Math.round(el.getBBox().width) : 0));
+  await expect.poll(drawn).toBeGreaterThan(100);
+});
+
+test('the ring closes at speed when a job finishes', async ({ page }) => {
+  await openPage(page, '/');
+  await scrollToChapter(page, 3);
+  await expect(capsule(page)).toHaveAttribute('data-view', 'attention');
+  await page.waitForTimeout(800);
+  const last = await page.evaluate(async () => {
+    window.scrollTo({ top: 4 * window.innerHeight, behavior: 'instant' });
+    let nearlyShut = 0;
+    const start = performance.now();
+    while (performance.now() - start < 4000) {
+      const now = await new Promise<number>(requestAnimationFrame);
+      const fill = document.querySelector<SVGRectElement>('.halo-activity-segment[data-status="done"] .halo-activity-fill');
+      const drawn = fill?.style.strokeDasharray;
+      if (drawn === 'none') return now - (nearlyShut || now);
+      if (!nearlyShut && Number(drawn?.split(/[ ,]+/)[2]) >= 92) nearlyShut = now;
+    }
+    return Number.POSITIVE_INFINITY;
+  });
+  expect(last).toBeLessThan(200);
+});
+
+test('the new words stay in the middle of the card while it shrinks', async ({ page }) => {
+  await openPage(page, '/');
+  await scrollToChapter(page, 3);
+  await expect(capsule(page)).toHaveAttribute('data-view', 'attention');
+  await page.waitForTimeout(800);
+  const drift = await page.evaluate(async () => {
+    window.scrollTo({ top: 4 * window.innerHeight, behavior: 'instant' });
+    const seen: number[] = [];
+    const start = performance.now();
+    while (performance.now() - start < 1500) {
+      await new Promise(requestAnimationFrame);
+      const glass = document.querySelector('#top .halo-activity-glass')?.getBoundingClientRect();
+      const pill = document.querySelector('#top .halo-activity-pill')?.getBoundingClientRect();
+      if (glass && pill && glass.height > pill.height * 1.2) seen.push(Math.abs(glass.top + glass.height / 2 - pill.top - pill.height / 2));
+    }
+    return { frames: seen.length, worst: Math.max(...seen) };
+  });
+  expect(drift.frames).toBeGreaterThan(2);
+  expect(drift.worst).toBeLessThan(4);
+});
+
+test('the story capsule leaves with its last chapter, before the next section', async ({ page }) => {
+  await openPage(page, '/');
+  for (const past of [0, 0.2, 0.4, 0.55]) {
+    await scrollToChapter(page, 4 + past);
+    await page.waitForTimeout(150);
+    const gap = await page.evaluate(() => {
+      const box = document.querySelector('#top .halo-activity-capsule')?.getBoundingClientRect();
+      const code = [...document.querySelectorAll('#top code')].at(-1)?.getBoundingClientRect();
+      return box && code ? code.top - box.bottom : null;
+    });
+    if (gap !== null) expect(gap).toBeGreaterThan(0);
+    else expect(past).toBeGreaterThan(0.4);
+  }
+});
+
+test('a circle is round, and its size, corners and edge follow the playground', async ({ page }) => {
+  await openPage(page, '/playground');
+  const preview = page.getByRole('region', { name: 'Activity preview' });
+  const box = async () => {
+    const { width = 0, height = 0 } = (await capsule(page).boundingBox()) ?? {};
+    return [Math.round(width), Math.round(height)];
+  };
+  await expect(capsule(page)).toHaveAttribute('data-view', 'pill');
+  await page.getByRole('group', { name: 'Shape' }).getByText('Circle', { exact: true }).click();
+  await page.getByLabel('Height when closed').fill('64');
+  await expect.poll(box).toEqual([64, 64]);
+  await page.getByLabel('Corners').fill('6');
+  await page.getByLabel('Edge', { exact: true }).fill('5');
+  await expect(preview.locator('.halo-activity-capsule .halo-activity-track').first()).toHaveCSS('stroke-width', '5px');
+  await capsule(page).getByRole('button').click();
+  await expect(preview.locator('.halo-activity-glass')).toHaveCSS('border-top-left-radius', '6px');
+  await expect(page.locator('pre').filter({ hasText: "'--halo-activity-size': '64px'" })).toBeVisible();
 });
 
 test('the position picker and the capsule stay in step', async ({ page }) => {

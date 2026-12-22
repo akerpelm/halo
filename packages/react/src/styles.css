@@ -24,6 +24,7 @@
   --halo-coat-b: oklch(68% 0.24 330);
   --halo-coat-c: oklch(84% 0.15 80);
   --halo-edge-width: 1px;
+  --halo-ring-width: 2.5px;
   --halo-shadow:
     inset 0 1px 0 light-dark(oklch(100% 0 0 / 0.75), oklch(100% 0 0 / 0.1)),
     0 1px 2px light-dark(oklch(30% 0.02 262 / 0.08), oklch(0% 0 0 / 0.4)),
@@ -1220,6 +1221,15 @@ dialog.halo-drawer::backdrop {
   }
 }
 
+:where(.halo-activity) {
+  --halo-activity-size: 46px;
+  --halo-activity-width: 388px;
+  --halo-activity-radius: 29px;
+  --halo-activity-control-radius: 999px;
+}
+:where(.halo-activity[data-density='compact']) {
+  --halo-activity-size: 40px;
+}
 .halo-activity {
   position: fixed;
   inset: max(var(--halo-offset), env(safe-area-inset-top)) var(--halo-offset) max(var(--halo-offset), env(safe-area-inset-bottom));
@@ -1244,6 +1254,7 @@ dialog.halo-drawer::backdrop {
 }
 .halo-activity-capsule {
   position: relative;
+  border-radius: var(--halo-activity-radius);
   max-width: 100%;
   pointer-events: auto;
   animation: halo-activity-in 420ms var(--halo-spring-ease) backwards;
@@ -1267,7 +1278,7 @@ dialog.halo-drawer::backdrop {
   height: 14px;
   max-width: 100%;
   border: 1.5px dashed color-mix(in oklch, var(--halo-focus) 60%, transparent);
-  border-radius: 29px;
+  border-radius: var(--halo-activity-radius);
 }
 .halo-activity-spot[data-near] {
   border-color: color-mix(in oklch, var(--halo-focus) 75%, transparent);
@@ -1305,7 +1316,7 @@ dialog.halo-drawer::backdrop {
 .halo-activity-glass.halo-surface {
   position: absolute;
   inset: 0;
-  border-radius: 29px;
+  border-radius: var(--halo-activity-radius);
   will-change: transform;
 }
 .halo-activity .halo-activity-glass {
@@ -1341,17 +1352,18 @@ dialog.halo-drawer::backdrop {
   opacity: 0;
 }
 .halo-activity-ring rect {
-  x: calc(var(--halo-ring-x, 0px) + 1.25px);
-  y: calc(var(--halo-ring-y, 0px) + 1.25px);
-  width: calc(var(--halo-ring-w, 100%) - 2.5px);
-  height: calc(var(--halo-ring-h, 100%) - 2.5px);
-  rx: calc(var(--halo-ring-r, 23px) - 1.25px);
-  ry: calc(var(--halo-ring-r, 23px) - 1.25px);
+  --halo-ring-inset: calc(var(--halo-ring-width) / 2);
+  x: calc(var(--halo-ring-x, 0px) + var(--halo-ring-inset));
+  y: calc(var(--halo-ring-y, 0px) + var(--halo-ring-inset));
+  width: calc(var(--halo-ring-w, 100%) - var(--halo-ring-width));
+  height: calc(var(--halo-ring-h, 100%) - var(--halo-ring-width));
+  rx: max(0px, calc(var(--halo-ring-r, 23px) - var(--halo-ring-inset)));
+  ry: max(0px, calc(var(--halo-ring-r, 23px) - var(--halo-ring-inset)));
   fill: none;
-  stroke-width: 2.5px;
+  stroke-width: var(--halo-ring-width);
 }
 .halo-activity-track {
-  stroke: color-mix(in oklch, var(--halo-fg) 15%, transparent);
+  stroke: var(--halo-ring-track, color-mix(in oklch, var(--halo-fg) 15%, transparent));
 }
 .halo-activity-segment[data-status='asking'] .halo-activity-fill {
   stroke: var(--halo-warning);
@@ -1380,18 +1392,15 @@ dialog.halo-drawer::backdrop {
   align-items: center;
   gap: 10px;
   max-width: 100%;
-  min-height: 46px;
+  min-height: var(--halo-activity-size);
   padding: 0 calc(var(--halo-pad-x) + 6px);
   border: 0;
-  border-radius: 29px;
+  border-radius: var(--halo-activity-radius);
   background: none;
   color: inherit;
   font: inherit;
   white-space: nowrap;
   cursor: pointer;
-}
-.halo-activity[data-density='compact'] .halo-activity-pill {
-  min-height: 40px;
 }
 .halo-activity-pill .halo-activity-title {
   max-width: 260px;
@@ -1402,7 +1411,7 @@ dialog.halo-drawer::backdrop {
   flex: none;
   margin-right: -10px;
   padding: 6px 13px;
-  border-radius: 999px;
+  border-radius: var(--halo-activity-control-radius);
   background: var(--halo-control);
   color: var(--halo-control-fg);
   font-size: 13px;
@@ -1429,10 +1438,10 @@ dialog.halo-drawer::backdrop {
 }
 .halo-activity-panel {
   box-sizing: border-box;
-  width: 388px;
+  width: var(--halo-activity-width);
   max-width: 100%;
   padding: calc(var(--halo-pad-y) + 4px) calc(var(--halo-pad-x) + 4px);
-  border-radius: 29px;
+  border-radius: var(--halo-activity-radius);
   outline: none;
 }
 
@@ -1534,6 +1543,62 @@ dialog.halo-drawer::backdrop {
   transition: transform 300ms ease-out;
 }
 
+.halo-activity-capsule[data-view='circle'] {
+  border-radius: 999px;
+}
+.halo-activity-capsule[data-view='circle'] .halo-activity-pill {
+  justify-content: center;
+  width: var(--halo-activity-size);
+  height: var(--halo-activity-size);
+  padding: 0;
+  border-radius: 999px;
+}
+.halo-activity-figure {
+  color: var(--halo-fg);
+  font-size: calc(var(--halo-activity-size) * 0.3);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+}
+
+.halo-activity-reply {
+  display: flex;
+  align-items: flex-end;
+  gap: 6px;
+  margin-top: 12px;
+  padding: 5px;
+  border-radius: min(23px, var(--halo-activity-control-radius));
+  background: color-mix(in oklch, var(--halo-fg) 8%, transparent);
+}
+.halo-activity-reply:focus-within {
+  outline: 2px solid var(--halo-focus);
+  outline-offset: 1px;
+}
+.halo-activity-input {
+  field-sizing: content;
+  flex: 1;
+  box-sizing: border-box;
+  min-width: 0;
+  min-height: 36px;
+  max-height: 120px;
+  padding: 8px 12px;
+  border: 0;
+  outline: none;
+  background: none;
+  color: var(--halo-fg);
+  font: inherit;
+  line-height: 20px;
+  resize: none;
+}
+.halo-activity-input::placeholder {
+  color: var(--halo-fg-muted);
+  opacity: 1;
+}
+.halo-activity-button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
 .halo-activity-buttons {
   display: flex;
   flex-wrap: wrap;
@@ -1544,7 +1609,7 @@ dialog.halo-drawer::backdrop {
 .halo-activity-quiet {
   position: relative;
   border: 0;
-  border-radius: 999px;
+  border-radius: var(--halo-activity-control-radius);
   color: inherit;
   font: inherit;
   font-weight: 560;
@@ -1580,7 +1645,15 @@ dialog.halo-drawer::backdrop {
   outline-offset: 2px;
 }
 @media (pointer: coarse) {
-  .halo-activity .halo-activity-pill,
+  .halo-activity-input {
+    min-height: 44px;
+    padding-block: 12px;
+    font-size: 16px;
+  }
+  .halo-activity .halo-activity-pill {
+    min-width: 44px;
+    min-height: max(44px, var(--halo-activity-size));
+  }
   .halo-activity-button,
   .halo-activity-quiet {
     min-height: 44px;

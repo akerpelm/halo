@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-world="dichroic">
+<html lang="en" data-world="dichroic" data-theme="dark">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
@@ -10,11 +10,11 @@
     <script>
       try {
         const saved = JSON.parse(localStorage.getItem('halo-site') || '{}');
-        const theme = saved.theme === 'light' || saved.theme === 'dark' ? saved.theme : matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        const theme = saved.theme === 'light' ? 'light' : 'dark';
         const world = ['dichroic', 'partition', 'smoked', 'vapor', 'crystal', 'ink', 'opal', 'mercury', 'vellum', 'midnight'].includes(saved.world) ? saved.world : 'dichroic';
         document.documentElement.dataset.theme = theme;
         document.documentElement.dataset.world = world;
-        if (theme !== 'light' || world !== 'dichroic') document.documentElement.dataset.booting = '';
+        if (theme !== 'dark' || world !== 'dichroic') document.documentElement.dataset.booting = '';
       } catch {}
     </script>
   </head>

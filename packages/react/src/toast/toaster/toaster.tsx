@@ -1,6 +1,6 @@
 import { type CSSProperties, useCallback, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { type SpringInput, resolveSpring } from '../../spring/spring-config';
-import { type HaloDensity, type HaloRadius, type HaloTheme, type HaloWorldName, radiusStyle } from '../../utils/appearance';
+import { type HaloDensity, type HaloRadius, type HaloTheme, type HaloWorldName, coatStyle, radiusStyle } from '../../utils/appearance';
 import { cx } from '../../utils/cx';
 import { useDocumentHidden } from '../../utils/use-document-hidden';
 import { useReducedMotion } from '../../utils/use-media-query';
@@ -57,9 +57,6 @@ export type ToasterProps = {
 const PEEK = 10;
 const DEFAULT_HOTKEY = ['altKey', 'KeyT'];
 const NO_HOTKEY: string[] = [];
-
-const coatStyle = (coat: ToasterProps['coat']) =>
-  coat ? ({ '--halo-coat-a': coat[0], '--halo-coat-b': coat[1], '--halo-coat-c': coat[2] } as CSSProperties) : {};
 
 export function Toaster({
   id: toasterId,

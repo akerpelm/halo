@@ -6,12 +6,12 @@ export type SiteTheme = 'light' | 'dark';
 type Settings = { world: HaloWorldName; theme: SiteTheme };
 
 const KEY = 'halo-site';
-const defaults: Settings = { world: 'dichroic', theme: 'light' };
+const defaults: Settings = { world: 'dichroic', theme: 'dark' };
 const root = typeof document === 'undefined' ? null : document.documentElement;
 let settings: Settings = root
   ? {
       world: allWorlds.find((w) => w.value === root.dataset.world)?.value ?? defaults.world,
-      theme: root.dataset.theme === 'dark' ? 'dark' : 'light',
+      theme: root.dataset.theme === 'light' ? 'light' : 'dark',
     }
   : defaults;
 const listeners = new Set<() => void>();

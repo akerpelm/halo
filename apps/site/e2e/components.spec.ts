@@ -115,7 +115,7 @@ test.describe('swipe actions', () => {
 });
 
 test.describe('playground', () => {
-  const builders = ['Toast', 'Drawer', 'Popover', 'Swipe'] as const;
+  const builders = ['Activity', 'Toast', 'Drawer', 'Popover', 'Swipe'] as const;
 
   for (const width of [320, 375, 640, 768, 1024, 1440]) {
     test(`every builder fits at ${width}px`, async ({ page }) => {

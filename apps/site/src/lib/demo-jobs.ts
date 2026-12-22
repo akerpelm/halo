@@ -41,6 +41,14 @@ export function createDemoJobs() {
       await ramp(job, 0.4, 1, 2400, (p) => `${Math.min(3, Math.floor((p - 0.4) * 5) + 1)} of 3 emails`);
       job.done('3 reminders sent');
     },
+    async addNote() {
+      const job = start('Drafting an invoice');
+      await ramp(job, 0, 0.5, 900, () => 'Harbor & Pine');
+      const note = await job.askText('Add a note for Harbor & Pine?', { placeholder: 'Thanks for your patience…', suggestions: ['Thank you', 'No note'] });
+      if (note === null) return;
+      await ramp(job, 0.5, 1, 1200, () => 'Harbor & Pine');
+      job.done('Invoice drafted', { detail: note === 'No note' ? undefined : `Note: ${note}` });
+    },
     async importClients() {
       const job = start('Importing clients');
       const row = (p: number) => `Row ${Math.round(p * 340)} of 340`;

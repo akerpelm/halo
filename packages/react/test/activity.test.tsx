@@ -5,6 +5,7 @@ import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { ActivityCapsule, type ActivityJob, activity } from '../src/activity';
 import { ALL_POSITIONS, nearestPosition, nextPosition } from '../src/activity/capsule/positions';
 import { latestBatch, nextInLine, summarise, visibleSegments } from '../src/activity/capsule/summary';
+import { defaultLabels } from '../src/activity/look/labels';
 import { createSegmentMotion, sectionAt } from '../src/activity/ring/segment-motion';
 import { activityStore } from '../src/activity/store/activity-store';
 
@@ -95,11 +96,11 @@ describe('summary', () => {
   it('says what one waiting job needs, and how many are waiting when there are more', () => {
     const [a, b] = [activity('a'), activity('b')];
     void b.ask('Continue?');
-    expect(summarise(jobs())).toEqual({ status: 'asking', text: 'Continue?', action: 'Answer' });
+    expect(summarise(jobs(), defaultLabels)).toMatchObject({ status: 'asking', text: 'Continue?', action: 'Answer' });
     a.fail('a stopped');
-    expect(summarise(jobs())).toEqual({ status: 'asking', text: '2 need you', action: 'Review' });
+    expect(summarise(jobs(), defaultLabels)).toMatchObject({ status: 'asking', text: '2 need you', action: 'Review' });
     b.done('b done');
-    expect(summarise(jobs())).toEqual({ status: 'failed', text: 'a stopped', action: 'Review' });
+    expect(summarise(jobs(), defaultLabels)).toMatchObject({ status: 'failed', text: 'a stopped', action: 'Review' });
   });
 
   it('keeps the job that has waited longest in front when another starts waiting', () => {
@@ -113,7 +114,7 @@ describe('summary', () => {
     activity('a').progress(0.9);
     activity('b');
     activity('c').done('c done');
-    expect(summarise(jobs())).toEqual({ status: 'running', text: '2 running', note: '1 of 3 finished' });
+    expect(summarise(jobs(), defaultLabels)).toMatchObject({ status: 'running', text: '2 running', note: '1 of 3 finished' });
   });
 
   it('shows five sections at most, keeping the ones that need attention and their order', () => {
@@ -139,6 +140,80 @@ describe('summary', () => {
     expect(finished(1)).toEqual({ track: 'none', fill: 'none' });
     expect(finished(2).track).not.toBe('none');
     expect(finished(2).fill).not.toBe('none');
+  });
+});
+
+describe('typed replies', () => {
+  const ask = (options?: Parameters<ReturnType<typeof activity>['askText']>[1]) => {
+    render(<ActivityCapsule />);
+    const job = start('Planning');
+    const answered = vi.fn();
+    act(() => void job.askText('Anything to add?', options).then(answered));
+    return { job, answered, field: () => screen.getByRole<HTMLTextAreaElement>('textbox', { name: 'Anything to add?' }) };
+  };
+
+  it('sends the trimmed text on Enter, and not on Shift+Enter, while composing, or when empty', async () => {
+    const { answered, field } = ask();
+    fireEvent.keyDown(field(), { key: 'Enter' });
+    fireEvent.change(field(), { target: { value: '  Two vegetarians ' } });
+    fireEvent.keyDown(field(), { key: 'Enter', shiftKey: true });
+    fireEvent.keyDown(field(), { key: 'Enter', isComposing: true });
+    expect(jobs()[0]?.status).toBe('asking');
+    await act(async () => void fireEvent.keyDown(field(), { key: 'Enter' }));
+    expect(answered).toHaveBeenCalledExactlyOnceWith('Two vegetarians');
+    expect(jobs()[0]?.status).toBe('running');
+  });
+
+  it('keeps what was typed when it is put aside', () => {
+    const { field } = ask();
+    fireEvent.change(field(), { target: { value: 'Half a thought' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Later' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Anything to add? Answer' }));
+    expect(field().value).toBe('Half a thought');
+  });
+
+  it('sends a suggestion in one press', async () => {
+    const { answered } = ask({ suggestions: ['No, that is all'] });
+    await act(async () => void fireEvent.click(screen.getByRole('button', { name: 'No, that is all' })));
+    expect(answered).toHaveBeenCalledWith('No, that is all');
+  });
+
+  it('gives null when the job ends before anyone replies', async () => {
+    const { job, answered } = ask();
+    await act(async () => job.dismiss());
+    expect(answered).toHaveBeenCalledWith(null);
+  });
+});
+
+describe('look', () => {
+  const view = () => document.querySelector<HTMLElement>('.halo-activity-capsule')?.dataset.view;
+
+  it('is a circle with its words kept for screen readers, and grows into words when set aside', () => {
+    render(<ActivityCapsule shape="circle" />);
+    const job = start('Exporting');
+    act(() => job.progress(0.42));
+    expect(view()).toBe('circle');
+    expect(screen.getByRole('button', { name: 'Exporting 42%' })).toBeTruthy();
+    act(() => job.fail('Export stopped'));
+    fireEvent.click(screen.getByRole('button', { name: 'Later' }));
+    expect(view()).toBe('pill');
+    expect(screen.getByRole('button', { name: 'Export stopped Review' })).toBeTruthy();
+  });
+
+  it('takes other words, icons, classes, colours and closed contents', () => {
+    const { container, rerender } = render(
+      <ActivityCapsule labels={{ close: 'Fermer' }} icons={{ running: <b data-testid="mark" /> }} classNames={{ card: 'my-card' }} coat={['red', 'green', 'blue']} radius={4} />,
+    );
+    start('Exporting');
+    expect(screen.getByTestId('mark')).toBeTruthy();
+    const style = container.querySelector<HTMLElement>('.halo-activity')?.style;
+    expect(style?.getPropertyValue('--halo-coat-b')).toBe('green');
+    expect(style?.getPropertyValue('--halo-activity-radius')).toBe('4px');
+    fireEvent.click(screen.getByRole('button', { name: 'Exporting' }));
+    expect(screen.getByRole('group', { name: 'Activity' }).className).toContain('my-card');
+    fireEvent.click(screen.getByRole('button', { name: 'Fermer' }));
+    rerender(<ActivityCapsule renderClosed={({ text, running }) => `${running}: ${text}`} />);
+    expect(screen.getByRole('button', { name: '1: Exporting' })).toBeTruthy();
   });
 });
 

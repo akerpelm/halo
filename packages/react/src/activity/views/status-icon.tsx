@@ -1,3 +1,4 @@
+import { useLook } from '../look/look';
 import type { ActivityStatus } from '../store/activity-store';
 
 const MARKS: Record<Exclude<ActivityStatus, 'running'>, string> = {
@@ -7,6 +8,8 @@ const MARKS: Record<Exclude<ActivityStatus, 'running'>, string> = {
 };
 
 export function StatusIcon({ status }: { status: ActivityStatus }) {
+  const custom = useLook().icons[status];
+  if (custom !== undefined) return <span className="halo-activity-icon" data-status={status} aria-hidden>{custom}</span>;
   const running = status === 'running';
   return (
     <svg

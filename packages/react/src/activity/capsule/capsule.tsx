@@ -1,16 +1,20 @@
-import { type RefObject, useRef } from 'react';
+import { type ReactNode, type RefObject, useRef } from 'react';
 import type { SpringInput } from '../../spring/spring-config';
+import { cx } from '../../utils/cx';
 import { useReducedMotion } from '../../utils/use-media-query';
+import { useLook } from '../look/look';
 import { Ring } from '../ring/ring';
 import type { ActivityRecord } from '../store/activity-store';
 import { Attention } from '../views/attention';
 import { List } from '../views/list';
-import { StatusIcon } from '../views/status-icon';
+import { Closed } from '../views/closed';
 import { type ActivityPosition, nextPosition } from './positions';
-import { latestBatch, summarise, visibleSegments } from './summary';
+import { type ActivitySummary, latestBatch, summarise, visibleSegments } from './summary';
 import { Spot } from './spot';
 import { useCapsuleMorph } from './use-capsule-morph';
 import { useCapsuleMove } from './use-capsule-move';
+
+export type ActivityShape = 'pill' | 'circle';
 
 type CapsuleProps = {
   jobs: readonly ActivityRecord[];
@@ -26,6 +30,8 @@ type CapsuleProps = {
   positions: readonly ActivityPosition[];
   onPositionChange: (position: ActivityPosition) => void;
   label: string;
+  shape: ActivityShape;
+  renderClosed?: (summary: ActivitySummary) => ReactNode;
 };
 
 export function Capsule({
@@ -42,18 +48,23 @@ export function Capsule({
   positions,
   onPositionChange,
   label,
+  shape,
+  renderClosed,
 }: CapsuleProps) {
   const capsuleRef = useRef<HTMLDivElement>(null);
   const glassRef = useRef<HTMLDivElement>(null);
   const contentRef = useRef<HTMLDivElement>(null);
   const ringRef = useRef<SVGSVGElement>(null);
   const reducedMotion = useReducedMotion();
+  const { labels, classNames } = useLook();
   useCapsuleMorph({ capsuleRef, glassRef, contentRef, ringRef }, spring, reducedMotion, position);
   const { movable, target, moveTo, handlers } = useCapsuleMove({ areaRef, capsuleRef, position, positions, onPositionChange, spring, reducedMotion });
 
   const batch = latestBatch(jobs);
-  const { status, text, note, action } = summarise(jobs);
-  const view = open ? 'list' : waiting ? 'attention' : 'pill';
+  const summary = summarise(jobs, labels);
+  const closed = shape === 'circle' && !summary.action ? 'circle' : 'pill';
+  const view = open ? 'list' : waiting ? 'attention' : closed;
+  const isClosed = view === closed;
 
   return (
     <>
@@ -66,28 +77,23 @@ export function Capsule({
         data-dragging={target ? '' : undefined}
         {...handlers}
       >
-        <div ref={glassRef} className="halo-activity-glass halo-surface" />
+        <div ref={glassRef} className={cx('halo-activity-glass halo-surface', classNames.capsule)} />
         <Ring ringRef={ringRef} jobs={visibleSegments(batch)} reducedMotion={reducedMotion} />
         <div ref={contentRef} className="halo-activity-content">
-          {view === 'pill' && (
+          {isClosed && (
             <button
               ref={(node) => {
                 panelRef.current = node;
               }}
               type="button"
-              className="halo-activity-pill"
+              className={cx('halo-activity-pill', classNames.closed)}
               aria-expanded={false}
-              onClick={action ? onResume : () => onOpenChange(true)}
+              onClick={summary.action ? onResume : () => onOpenChange(true)}
             >
-              <StatusIcon status={status} />
-              <span className="halo-activity-title">{text}</span>
-              {' '}
-              {note && <span className="halo-activity-note">{note}</span>}
-              {' '}
-              {action && <span className="halo-activity-cue">{action}</span>}
+              <Closed summary={summary} circle={view === 'circle'} render={renderClosed} />
             </button>
           )}
-          {view !== 'pill' && (
+          {!isClosed && (
             <div
               ref={(node) => {
                 panelRef.current = node;
@@ -96,7 +102,7 @@ export function Capsule({
               tabIndex={-1}
               role="group"
               aria-label={open || !waiting ? label : (waiting.question?.text ?? waiting.title)}
-              className="halo-activity-panel"
+              className={cx('halo-activity-panel', classNames.card)}
             >
               {open && <List jobs={jobs} label={label} onClose={() => onOpenChange(false)} onMove={movable ? () => moveTo(nextPosition(positions, position)) : undefined} />}
               {!open && waiting && <Attention job={waiting} onShowAll={jobs.length > 1 ? () => onOpenChange(true) : undefined} onLater={onSetAside} />}

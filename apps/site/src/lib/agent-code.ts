@@ -7,10 +7,12 @@ const job = activity('Searching the web', {
 
 for await (const step of agent.run(prompt, controller.signal)) {
   if (step.type === 'reading') {
-    job.update('Reading pages');
     job.progress(step.read / step.total);
   }
-  if (step.type === 'question') {
+  if (step.type === 'open question') {
+    agent.reply(await job.askText(step.text));
+  }
+  if (step.type === 'choice') {
     const [first, second] = step.choices;
     const pickedFirst = await job.ask(step.text, {
       confirm: first,

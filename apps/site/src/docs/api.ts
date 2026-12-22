@@ -151,6 +151,7 @@ export const activityFunctions: PropRow[] = [
   { name: 'job.progress(value, detail?)', type: '0 to 1', description: 'Fills this job’s section of the edge. Leave it out when you cannot tell how far along you are.' },
   { name: 'job.update(title, options?)', type: 'void', description: 'Changes the title while the job runs.' },
   { name: 'job.ask(question, options?)', type: 'Promise<boolean>', description: 'Opens the capsule with two buttons and waits. Options: detail, confirm and deny. Resolves false if the job ends first.' },
+  { name: 'job.askText(question, options?)', type: 'Promise<string | null>', description: 'Opens the capsule with a field and waits. Options: detail, placeholder, suggestions and submit. Resolves null if the job ends first.' },
   { name: 'job.fail(title, options?)', type: 'void', description: 'Opens the capsule with the reason. Options: detail, retry and retryLabel. Retrying puts the job back to running.' },
   { name: 'job.done(title, options?)', type: 'void', description: 'Finishes the job. The result stays until someone clears it. Options: detail and action.' },
   { name: 'job.dismiss()', type: 'void', description: 'Takes the job away without a result.' },
@@ -166,5 +167,22 @@ export const activityProps: PropRow[] = [
   { name: 'hotkey', type: 'string[]', default: "['altKey', 'KeyJ']", description: 'Moves focus to the capsule. Pass an empty array to turn it off.' },
   { name: 'label', type: 'string', default: "'Activity'", description: 'Landmark name for screen readers, and the heading of the list.' },
   { name: 'spring', type: 'SpringInput', default: "'smooth'", description: 'Drives opening, closing and moving.' },
+  { name: 'shape', type: "'pill' | 'circle'", default: "'pill'", description: 'A circle shows only a number or an icon, and grows into words when a job needs someone.' },
   { name: 'world / theme / density', type: 'same as Toaster', description: 'Material, colour scheme, and spacing.' },
+  { name: 'radius', type: "'square' | 'soft' | 'round' | 'pill' | number", description: 'Corners of the capsule and the open card, up to 40 px. A circle stays round.' },
+  { name: 'coat', type: '[string, string, string]', description: 'The three edge colours. Any CSS colour.' },
+  { name: 'icons', type: '{ running, asking, failed, done }', description: 'Replace the icon for any status.' },
+  { name: 'labels', type: 'Partial<ActivityLabels>', description: 'Change or translate every built-in word, including the ones only screen readers hear.' },
+  { name: 'classNames', type: '{ capsule, closed, card, title, detail, button, primaryButton, input }', description: 'Add a class to any part, such as Tailwind utilities.' },
+  { name: 'renderClosed', type: '(summary) => ReactNode', description: 'Draw the inside of the closed capsule. You get status, text, note, action, progress and running.' },
+];
+
+export const activityTokens: PropRow[] = [
+  { name: '--halo-activity-size', type: 'length', default: '46px', description: 'Height when closed, and the width of a circle.' },
+  { name: '--halo-activity-width', type: 'length', default: '388px', description: 'Width of the open card.' },
+  { name: '--halo-activity-radius', type: 'length', default: '29px', description: 'Corners. The radius prop sets it.' },
+  { name: '--halo-activity-control-radius', type: 'length', default: '999px', description: 'Corners of the buttons and the reply field.' },
+  { name: '--halo-ring-width', type: 'length', default: '2.5px', description: 'Thickness of the edge.' },
+  { name: '--halo-ring-track', type: 'colour', description: 'The part of the edge that is not filled yet.' },
+  { name: '--halo-success / error / warning', type: 'colour', description: 'Finished, failed and waiting.' },
 ];

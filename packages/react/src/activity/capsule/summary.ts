@@ -1,10 +1,23 @@
+import type { ActivityLabels } from '../look/labels';
 import type { ActivityRecord, ActivityStatus } from '../store/activity-store';
 
 export const MAX_SEGMENTS = 5;
 
 const URGENCY: Record<ActivityStatus, number> = { asking: 0, failed: 1, running: 2, done: 3 };
 
-export type Summary = { status: ActivityStatus; text: string; note?: string; action?: string };
+export type ActivitySummary = {
+  status: ActivityStatus;
+  /** What the capsule says. */
+  text: string;
+  /** Progress, or how many jobs are finished. */
+  note?: string;
+  /** Set when someone is needed: the word on the button. */
+  action?: string;
+  /** From 0 to 1, when one job is running and reports it. */
+  progress?: number;
+  /** Jobs that are still going. */
+  running: number;
+};
 
 export const percent = (progress: number) => `${Math.floor(progress * 100)}%`;
 
@@ -26,23 +39,24 @@ export function nextInLine(jobs: readonly ActivityRecord[], setAside = 0) {
   return waiting.sort((a, b) => (a.attention ?? 0) - (b.attention ?? 0))[0];
 }
 
-export function summarise(jobs: readonly ActivityRecord[]): Summary {
+export function summarise(jobs: readonly ActivityRecord[], labels: ActivityLabels): ActivitySummary {
+  const batch = latestBatch(jobs);
+  const running = batch.filter((job) => job.status === 'running').length;
+
   const waiting = nextInLine(jobs);
   if (waiting) {
     const count = jobs.filter((job) => job.attention).length;
-    if (count > 1) return { status: waiting.status, text: `${count} need you`, action: 'Review' };
-    if (waiting.question) return { status: 'asking', text: waiting.question.text, action: 'Answer' };
-    return { status: 'failed', text: waiting.title, action: 'Review' };
+    if (count > 1) return { status: waiting.status, text: labels.needYou(count), action: labels.review, running };
+    if (waiting.question) return { status: 'asking', text: waiting.question.text, action: labels.answer, running };
+    return { status: 'failed', text: waiting.title, action: labels.review, running };
   }
 
-  const batch = latestBatch(jobs);
   const [only] = batch;
   if (only && batch.length === 1) {
-    const note = only.status === 'running' && only.progress !== undefined ? percent(only.progress) : undefined;
-    return { status: only.status, text: only.title, note };
+    const progress = only.status === 'running' ? only.progress : undefined;
+    return { status: only.status, text: only.title, note: progress === undefined ? undefined : percent(progress), progress, running };
   }
 
-  const running = batch.filter((job) => job.status === 'running').length;
-  if (running === 0) return { status: 'done', text: `All ${batch.length} finished` };
-  return { status: 'running', text: `${running} running`, note: `${batch.length - running} of ${batch.length} finished` };
+  if (running === 0) return { status: 'done', text: labels.allFinished(batch.length), running };
+  return { status: 'running', text: labels.running(running), note: labels.finishedOf(batch.length - running, batch.length), running };
 }

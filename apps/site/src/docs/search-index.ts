@@ -1,4 +1,4 @@
-import { type PropRow, activityFunctions, activityProps, drawerParts, drawerRootProps, popoverParts, popoverRootProps, selectors, swipeGroupProps, swipeParts, toastFunctions, toastOptions, toasterProps, tokens } from './api';
+import { type PropRow, activityFunctions, activityProps, activityTokens, drawerParts, drawerRootProps, popoverParts, popoverRootProps, selectors, swipeGroupProps, swipeParts, toastFunctions, toastOptions, toasterProps, tokens } from './api';
 import { docPages } from './pages';
 import { propId } from './prop-table';
 
@@ -7,7 +7,7 @@ export type Entry = { label: string; kind: 'Page' | 'Section' | 'Function' | 'Op
 export function buildIndex(): Entry[] {
   const entries: Entry[] = [
     { label: 'Home', kind: 'Page', href: '/', hint: 'The showcase: activity, the other four components, and the worlds.' },
-    { label: 'Playground', kind: 'Page', href: '/playground', hint: 'Start from a plain toast and layer it up. Take the code or an agent prompt.' },
+    { label: 'Playground', kind: 'Page', href: '/playground', hint: 'Design an activity capsule, toast, drawer, popover or swipe row. Take the code or an agent prompt.' },
   ];
   for (const page of docPages) {
     entries.push({ label: page.title, kind: 'Page', href: `/docs/${page.slug}`, hint: page.lede });
@@ -18,6 +18,7 @@ export function buildIndex(): Entry[] {
   };
   rows(activityFunctions, 'Function', 'activity', 'Activity');
   rows(activityProps, 'Prop', 'activity', 'ActivityCapsule');
+  rows(activityTokens, 'Token', 'activity', 'ActivityCapsule');
   rows(toastFunctions, 'Function', 'toast', 'Toast');
   rows(toastOptions, 'Option', 'toast', 'Toast option');
   rows(toasterProps, 'Prop', 'toast', 'Toaster');

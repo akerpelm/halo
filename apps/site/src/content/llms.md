@@ -29,9 +29,12 @@ job.done(ok ? '3 reminders sent' : 'Reminders not sent');
 - job.update(title, { detail }?). Rename the job as it moves to a new step.
 - job.progress(value 0 to 1, detail?). Omit it when progress is unknown.
 - job.ask(question, { detail, confirm, deny }) → Promise<boolean>. Opens the capsule. Resolves false if the job ends before anyone answers.
+- job.askText(question, { detail, placeholder, suggestions, submit }) → Promise<string | null>. Opens a text field. Resolves null if the job ends before anyone answers.
 - job.fail(title, { detail, retry, retryLabel }). Opens the capsule. Retrying returns the job to running; keep using the same job.
 - job.done(title, { detail, action: { label, onClick } }). Stays until cleared. job.dismiss() removes a job; activity.clear() clears finished ones.
 - ActivityCapsule props: defaultPosition (default 'bottom-center'; six positions), position with onPositionChange (controlled), positions (where it may be dragged; [] keeps it still), contained (inside the nearest positioned ancestor), offset, hotkey (default Alt+J), label, spring, world, theme, density.
+- Look: shape ('pill' default, or 'circle', which grows into words when someone is needed), radius (preset or px, max 40), coat ([c1, c2, c3] edge colours), icons ({ running, asking, failed, done }), labels (translate every built-in word), classNames ({ capsule, closed, card, title, detail, button, primaryButton, input }), renderClosed((summary) => ReactNode; no controls inside).
+- CSS custom properties on `.halo-activity`: --halo-activity-size (46px), --halo-activity-width (388px), --halo-activity-radius (29px), --halo-activity-control-radius (999px, buttons and reply field), --halo-ring-width (2.5px), --halo-ring-track.
 For an AI agent, start one job per run, update() at each step, and pass its questions to ask(). confirm and deny can be any two choices:
 
 ```ts
