@@ -57,7 +57,7 @@ export function Capsule({
 
   return (
     <>
-      {target && <Spot {...target} />}
+      {target && positions.map((spot) => <Spot key={spot} position={spot} size={spot === target.position ? target.size : undefined} />)}
       <div
         ref={capsuleRef}
         className="halo-activity-capsule"

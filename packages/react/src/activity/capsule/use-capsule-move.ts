@@ -4,8 +4,8 @@ import { createVelocityTracker } from '../../gesture/velocity-tracker';
 import { type SpringInput, resolveSpring } from '../../spring/spring-config';
 import { PIXEL_PRECISION, createSpringValue } from '../../spring/spring-value';
 import { type ActivityPosition, type Point, nearestPosition, sidesOf } from './positions';
-import type { SpotProps } from './spot';
 
+type Size = { width: number; height: number };
 type Drag = { pointerId: number; from: Point; grabbed: Point; moving: boolean };
 
 type Options = {
@@ -27,8 +27,9 @@ export function useCapsuleMove({ areaRef, capsuleRef, position, positions, onPos
   const config = useMemo(() => resolveSpring(spring), [spring]);
   const drag = useRef<Drag | null>(null);
   const dragged = useRef(false);
+  const rested = useRef(position);
   const leaving = useRef<{ at: Point; velocity: Point } | null>(null);
-  const [target, setTarget] = useState<SpotProps | null>(null);
+  const [target, setTarget] = useState<{ position: ActivityPosition; size: Size } | null>(null);
   const [moves, setMoves] = useState(0);
   const movable = positions.length > 1;
 
@@ -42,13 +43,13 @@ export function useCapsuleMove({ areaRef, capsuleRef, position, positions, onPos
     return { x, y, trackX: createVelocityTracker(), trackY: createVelocityTracker() };
   });
 
-  const place = () => {
+  const place = (at = position) => {
     const capsule = capsuleRef.current;
     const area = areaRef.current;
     if (!capsule || !area) return null;
     const { left, top, width, height } = area.getBoundingClientRect();
     const size = { width: capsule.offsetWidth, height: capsule.offsetHeight };
-    const { y, along } = sidesOf(position);
+    const { y, along } = sidesOf(at);
     const home = { x: left + (width - size.width) * along, y: y === 'top' ? top : top + height - size.height };
     return { area: { left, top, width, height }, size, home };
   };
@@ -71,10 +72,13 @@ export function useCapsuleMove({ areaRef, capsuleRef, position, positions, onPos
   };
 
   useLayoutEffect(() => {
-    const left = leaving.current;
-    leaving.current = null;
+    const before = rested.current;
+    rested.current = position;
     const now = place();
-    if (!left || !now || moves === 0) return;
+    const from = before === position ? null : place(before);
+    const left = leaving.current ?? (from && { at: { x: from.home.x + motion.x.get(), y: from.home.y + motion.y.get() }, velocity: { x: 0, y: 0 } });
+    leaving.current = null;
+    if (!left || !now) return;
     if (reducedMotion) {
       motion.x.set(0);
       motion.y.set(0);
@@ -84,7 +88,7 @@ export function useCapsuleMove({ areaRef, capsuleRef, position, positions, onPos
     motion.y.set(left.at.y - now.home.y);
     void motion.x.to(0, { velocity: left.velocity.x, config });
     void motion.y.to(0, { velocity: left.velocity.y, config });
-  }, [moves]);
+  }, [moves, position]);
 
   useLayoutEffect(
     () => () => {
@@ -127,7 +131,7 @@ export function useCapsuleMove({ areaRef, capsuleRef, position, positions, onPos
     motion.trackY.add(next.y, event.timeStamp);
     const { offsetWidth: width, offsetHeight: height } = event.currentTarget;
     const spot = landing({ x: 0, y: 0 });
-    setTarget((shown) => (shown?.position === spot ? shown : { position: spot, width, height }));
+    setTarget((shown) => (shown?.position === spot ? shown : { position: spot, size: { width, height } }));
   };
 
   const release = (event: PointerEvent<HTMLDivElement>, cancelled: boolean) => {

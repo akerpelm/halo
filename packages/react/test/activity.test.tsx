@@ -285,7 +285,7 @@ describe('moving the capsule', () => {
     fireEvent.pointerDown(pill, pointer(500, 700, 0));
     fireEvent.pointerMove(pill, pointer(520, 690, 10));
     fireEvent.pointerMove(pill, pointer(to.x, to.y, 20));
-    const spot = document.querySelector<HTMLElement>('.halo-activity-spot')?.dataset;
+    const spot = document.querySelector<HTMLElement>('.halo-activity-spot[data-near]')?.dataset;
     const aim = spot && `${spot.y}-${spot.x}`;
     fireEvent.pointerUp(pill, pointer(to.x, to.y, 400));
     fireEvent.click(pill, { detail: 1 });

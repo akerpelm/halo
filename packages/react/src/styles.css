@@ -1263,9 +1263,14 @@ dialog.halo-drawer::backdrop {
 .halo-activity-spot {
   position: absolute;
   box-sizing: border-box;
+  width: 44px;
+  height: 14px;
   max-width: 100%;
-  border: 1.5px dashed color-mix(in oklch, var(--halo-focus) 75%, transparent);
+  border: 1.5px dashed color-mix(in oklch, var(--halo-focus) 60%, transparent);
   border-radius: 29px;
+}
+.halo-activity-spot[data-near] {
+  border-color: color-mix(in oklch, var(--halo-focus) 75%, transparent);
   background: color-mix(in oklch, var(--halo-focus) 8%, transparent);
 }
 .halo-activity-spot[data-y='top'] {
@@ -1472,6 +1477,24 @@ dialog.halo-drawer::backdrop {
   align-items: center;
   gap: 2px;
   margin: -8px -10px 4px 0;
+}
+.halo-activity-capsule[data-movable] .halo-activity-header {
+  position: relative;
+}
+.halo-activity-capsule[data-movable] .halo-activity-header::before {
+  content: '';
+  position: absolute;
+  top: -5px;
+  left: calc(50% - 23px);
+  width: 36px;
+  height: 4px;
+  border-radius: 4px;
+  background: color-mix(in oklch, var(--halo-fg) 26%, transparent);
+}
+.halo-activity-capsule[data-movable] .halo-activity-header::after {
+  content: '';
+  position: absolute;
+  inset: -14px 0 100%;
 }
 .halo-activity-heading {
   flex: 1;

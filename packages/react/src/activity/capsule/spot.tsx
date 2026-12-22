@@ -1,9 +1,9 @@
 import { type ActivityPosition, sidesOf } from './positions';
 
-export type SpotProps = { position: ActivityPosition; width: number; height: number };
+type SpotProps = { position: ActivityPosition; size?: { width: number; height: number } };
 
-/** Outlines where the capsule would land if it were let go now. */
-export function Spot({ position, width, height }: SpotProps) {
+/** Marks a place the capsule can go. The one it would land on now is given its size, and drawn as its outline. */
+export function Spot({ position, size }: SpotProps) {
   const { x, y } = sidesOf(position);
-  return <div className="halo-activity-spot" data-x={x} data-y={y} style={{ width, height }} aria-hidden />;
+  return <div className="halo-activity-spot" data-x={x} data-y={y} data-near={size ? '' : undefined} style={size} aria-hidden />;
 }
