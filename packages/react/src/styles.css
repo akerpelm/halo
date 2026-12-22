@@ -1405,6 +1405,7 @@ dialog.halo-drawer::backdrop {
 .halo-activity-title,
 .halo-activity-heading {
   margin: 0;
+  color: var(--halo-fg);
   font-weight: 580;
   letter-spacing: -0.005em;
 }
