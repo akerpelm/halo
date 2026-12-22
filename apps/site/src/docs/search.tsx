@@ -8,7 +8,13 @@ import type { Entry } from './search-index';
 const noSubscription = () => () => {};
 
 let indexRequest: Promise<readonly Entry[]> | null = null;
-const loadSearchIndex = () => (indexRequest ??= import('./search-index').then((m) => m.buildIndex()));
+const loadSearchIndex = () => {
+  indexRequest ??= import('./search-index').then((m) => m.buildIndex());
+  indexRequest.catch(() => {
+    indexRequest = null;
+  });
+  return indexRequest;
+};
 
 function rank(entry: Entry, query: string) {
   const label = entry.label.toLowerCase();
@@ -26,8 +32,16 @@ export function DocsSearch() {
   const [active, setActive] = useState(0);
   const listId = useId();
   const [index, setIndex] = useState<readonly Entry[]>([]);
+  const [failed, setFailed] = useState(false);
   const loadIndex = () => {
-    if (index.length === 0) void loadSearchIndex().then(setIndex);
+    if (index.length > 0) return;
+    loadSearchIndex().then(
+      (entries) => {
+        setIndex(entries);
+        setFailed(false);
+      },
+      () => setFailed(true),
+    );
   };
 
   const results = useMemo(() => {
@@ -133,11 +147,30 @@ export function DocsSearch() {
               />
               <kbd className="rounded-md px-1.5 py-0.5 text-caption text-[var(--halo-fg-muted)] shadow-[inset_0_0_0_1px_color-mix(in_oklch,var(--halo-fg)_18%,transparent)]">Esc</kbd>
             </div>
-            <ul id={listId} role="listbox" aria-label="Results" className="m-0 max-h-[50vh] list-none overflow-y-auto p-2">
-              {results.length === 0 && <li className="px-3 py-6 text-center text-ui text-[var(--halo-fg-muted)]">Nothing matches “{query}”.</li>}
+            {results.length === 0 && (
+              <div role="status" className="px-5 py-8 text-center text-ui text-[var(--halo-fg-muted)]">
+                {failed ? (
+                  <>
+                    <p className="m-0">Search could not load. The site may have been updated since you opened this page.</p>
+                    <button
+                      type="button"
+                      onClick={() => window.location.reload()}
+                      className="mt-4 inline-flex h-9 cursor-pointer items-center rounded-full bg-[var(--halo-control)] px-4 text-label font-medium text-[var(--halo-control-fg)] pointer-coarse:h-11"
+                    >
+                      Reload the page
+                    </button>
+                  </>
+                ) : index.length === 0 ? (
+                  'Loading…'
+                ) : (
+                  `Nothing matches “${query}”.`
+                )}
+              </div>
+            )}
+            <ul id={listId} role="listbox" aria-label="Results" className="m-0 max-h-[50vh] list-none overflow-y-auto p-2 empty:hidden">
               {results.map((entry, i) => (
                 <li
-                  key={entry.href + entry.label}
+                  key={`${entry.kind} ${entry.href} ${entry.hint}`}
                   id={optionId(i)}
                   role="option"
                   aria-selected={i === active}
