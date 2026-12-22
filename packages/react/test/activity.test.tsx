@@ -3,6 +3,7 @@ import { StrictMode } from 'react';
 import { renderToString } from 'react-dom/server';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { ActivityCapsule, type ActivityJob, activity } from '../src/activity';
+import { ALL_POSITIONS, nearestPosition, nextPosition } from '../src/activity/capsule/positions';
 import { latestBatch, nextInLine, summarise, visibleSegments } from '../src/activity/capsule/summary';
 import { sectionAt } from '../src/activity/ring/segment-motion';
 import { activityStore } from '../src/activity/store/activity-store';
@@ -258,5 +259,81 @@ describe('<ActivityCapsule />', () => {
     act(() => vi.advanceTimersByTime(100));
     expect(read('polite')).toBe('Skip it? The rest is fine.');
     vi.useRealTimers();
+  });
+});
+
+describe('moving the capsule', () => {
+  const area = { left: 0, top: 0, width: 1000, height: 800 };
+  const size = { width: 200, height: 50 };
+  const root = () => screen.getByRole('region');
+
+  const drag = (to: { x: number; y: number }) => {
+    const pill = screen.getByRole('button');
+    const pointer = (x: number, y: number, timeStamp: number) => ({ pointerId: 1, pointerType: 'mouse', button: 0, buttons: 1, clientX: x, clientY: y, timeStamp });
+    fireEvent.pointerDown(pill, pointer(500, 700, 0));
+    fireEvent.pointerMove(pill, pointer(520, 690, 10));
+    fireEvent.pointerMove(pill, pointer(to.x, to.y, 20));
+    const spot = document.querySelector<HTMLElement>('.halo-activity-spot')?.dataset;
+    const aim = spot && `${spot.y}-${spot.x}`;
+    fireEvent.pointerUp(pill, pointer(to.x, to.y, 400));
+    fireEvent.click(pill, { detail: 1 });
+    return aim;
+  };
+
+  beforeAll(() => {
+    HTMLElement.prototype.setPointerCapture = () => {};
+    HTMLElement.prototype.getBoundingClientRect = function (this: HTMLElement) {
+      return new DOMRect(0, 0, this.classList.contains('halo-activity') ? 1000 : 0, this.classList.contains('halo-activity') ? 800 : 0);
+    };
+  });
+
+  it.each([
+    [{ x: 40, y: 30 }, 'top-left'],
+    [{ x: 480, y: 90 }, 'top-center'],
+    [{ x: 2000, y: 5000 }, 'bottom-right'],
+  ])('lands a throw to %o on %s', (point, expected) => {
+    expect(nearestPosition(ALL_POSITIONS, point, area, size)).toBe(expected);
+  });
+
+  it('only lands on positions it is allowed', () => {
+    expect(nearestPosition(['top-right', 'bottom-right'], { x: 0, y: 0 }, area, size)).toBe('top-right');
+    expect(nextPosition(['bottom-left', 'top-right'], 'top-right')).toBe('bottom-left');
+    expect(nextPosition(['bottom-left', 'top-right'], 'bottom-left')).toBe('top-right');
+  });
+
+  it('moves to where it is dropped, shows the spot first, and does not open', () => {
+    const onPositionChange = vi.fn();
+    render(<ActivityCapsule onPositionChange={onPositionChange} />);
+    start('Export');
+    expect(drag({ x: 60, y: 40 })).toBe('top-left');
+    expect(onPositionChange).toHaveBeenCalledExactlyOnceWith('top-left');
+    expect(root().dataset).toMatchObject({ x: 'left', y: 'top' });
+    expect(document.querySelector('.halo-activity-spot')).toBeNull();
+    expect(screen.queryByRole('list')).toBeNull();
+  });
+
+  it('stays still when it has nowhere else to go', () => {
+    const onPositionChange = vi.fn();
+    render(<ActivityCapsule positions={['bottom-center']} onPositionChange={onPositionChange} />);
+    start('Export');
+    expect(drag({ x: 60, y: 40 })).toBeUndefined();
+    expect(onPositionChange).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole('button'));
+    expect(screen.queryByRole('button', { name: 'Move' })).toBeNull();
+  });
+
+  it('stays where a controlled position says', () => {
+    render(<ActivityCapsule position="top-right" />);
+    start('Export');
+    drag({ x: 60, y: 700 });
+    expect(root().dataset).toMatchObject({ x: 'right', y: 'top' });
+  });
+
+  it('moves without a drag, from the list', () => {
+    render(<ActivityCapsule />);
+    start('Export');
+    fireEvent.click(screen.getByRole('button'));
+    fireEvent.click(screen.getByRole('button', { name: 'Move' }));
+    expect(root().dataset).toMatchObject({ x: 'left', y: 'bottom' });
   });
 });

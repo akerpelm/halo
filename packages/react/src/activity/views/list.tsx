@@ -1,7 +1,9 @@
 import { type ActivityRecord, activityStore, isLive } from '../store/activity-store';
 import { Row } from './row';
 
-export function List({ jobs, label, onClose }: { jobs: readonly ActivityRecord[]; label: string; onClose: () => void }) {
+type ListProps = { jobs: readonly ActivityRecord[]; label: string; onClose: () => void; onMove?: () => void };
+
+export function List({ jobs, label, onClose, onMove }: ListProps) {
   return (
     <>
       <div className="halo-activity-header">
@@ -9,6 +11,11 @@ export function List({ jobs, label, onClose }: { jobs: readonly ActivityRecord[]
         {jobs.some((job) => !isLive(job)) && (
           <button type="button" className="halo-activity-quiet" onClick={activityStore.clearFinished}>
             Clear finished
+          </button>
+        )}
+        {onMove && (
+          <button type="button" className="halo-activity-quiet" onClick={onMove}>
+            Move
           </button>
         )}
         <button type="button" className="halo-activity-quiet" onClick={onClose}>

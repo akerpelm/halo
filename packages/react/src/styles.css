@@ -1222,9 +1222,10 @@ dialog.halo-drawer::backdrop {
 
 .halo-activity {
   position: fixed;
-  inset-inline: var(--halo-offset);
+  inset: max(var(--halo-offset), env(safe-area-inset-top)) var(--halo-offset) max(var(--halo-offset), env(safe-area-inset-bottom));
   z-index: 2147482000;
   display: flex;
+  align-items: flex-end;
   justify-content: center;
   pointer-events: none;
 }
@@ -1232,11 +1233,14 @@ dialog.halo-drawer::backdrop {
   position: absolute;
   z-index: 10;
 }
-.halo-activity[data-y='bottom'] {
-  bottom: max(var(--halo-offset), env(safe-area-inset-bottom));
-}
 .halo-activity[data-y='top'] {
-  top: max(var(--halo-offset), env(safe-area-inset-top));
+  align-items: flex-start;
+}
+.halo-activity[data-x='left'] {
+  justify-content: flex-start;
+}
+.halo-activity[data-x='right'] {
+  justify-content: flex-end;
 }
 @media (max-width: 600px) {
   .halo-activity {
@@ -1249,6 +1253,42 @@ dialog.halo-drawer::backdrop {
   max-width: 100%;
   pointer-events: auto;
   animation: halo-activity-in 420ms var(--halo-spring-ease) backwards;
+}
+.halo-activity-capsule[data-movable] :is(.halo-activity-pill, .halo-activity-header) {
+  touch-action: none;
+  user-select: none;
+}
+.halo-activity-capsule[data-movable] .halo-activity-header {
+  cursor: grab;
+}
+.halo-activity-capsule[data-dragging],
+.halo-activity-capsule[data-dragging] * {
+  cursor: grabbing;
+  user-select: none;
+}
+.halo-activity-spot {
+  position: absolute;
+  box-sizing: border-box;
+  max-width: 100%;
+  border: 1.5px dashed color-mix(in oklch, var(--halo-focus) 75%, transparent);
+  border-radius: 29px;
+  background: color-mix(in oklch, var(--halo-focus) 8%, transparent);
+}
+.halo-activity-spot[data-y='top'] {
+  top: 0;
+}
+.halo-activity-spot[data-y='bottom'] {
+  bottom: 0;
+}
+.halo-activity-spot[data-x='left'] {
+  left: 0;
+}
+.halo-activity-spot[data-x='center'] {
+  left: 50%;
+  translate: -50%;
+}
+.halo-activity-spot[data-x='right'] {
+  right: 0;
 }
 .halo-activity[data-y='bottom'] .halo-activity-capsule {
   --halo-activity-from: 16px;
@@ -1269,11 +1309,18 @@ dialog.halo-drawer::backdrop {
   border-radius: 29px;
   will-change: transform;
 }
-.halo-activity[data-y='bottom'] .halo-activity-glass {
-  transform-origin: 50% 100%;
+.halo-activity .halo-activity-glass {
+  --halo-from-x: 50%;
+  transform-origin: var(--halo-from-x) 100%;
+}
+.halo-activity[data-x='left'] .halo-activity-glass {
+  --halo-from-x: 0%;
+}
+.halo-activity[data-x='right'] .halo-activity-glass {
+  --halo-from-x: 100%;
 }
 .halo-activity[data-y='top'] .halo-activity-glass {
-  transform-origin: 50% 0;
+  transform-origin: var(--halo-from-x) 0;
 }
 .halo-activity-glass::before {
   transition: opacity 160ms ease;
@@ -1299,7 +1346,8 @@ dialog.halo-drawer::backdrop {
   y: calc(var(--halo-ring-y, 0px) + 1.25px);
   width: calc(var(--halo-ring-w, 100%) - 2.5px);
   height: calc(var(--halo-ring-h, 100%) - 2.5px);
-  rx: 27.75px;
+  rx: calc(var(--halo-ring-r, 23px) - 1.25px);
+  ry: calc(var(--halo-ring-r, 23px) - 1.25px);
   fill: none;
   stroke-width: 2.5px;
 }

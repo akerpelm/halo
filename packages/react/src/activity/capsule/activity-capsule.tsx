@@ -4,14 +4,23 @@ import { useLiveAnnouncer } from '../../toast/toaster/use-live-announcer';
 import { hotkeyLabel } from '../../toast/toaster/use-toaster-hotkey';
 import type { HaloDensity, HaloTheme, HaloWorldName } from '../../utils/appearance';
 import { cx } from '../../utils/cx';
+import { useControllableState } from '../../utils/use-controllable-state';
 import { activityStore } from '../store/activity-store';
 import { Capsule } from './capsule';
+import { ALL_POSITIONS, type ActivityPosition, sidesOf } from './positions';
 import { nextInLine } from './summary';
 import { useActivityAnnouncements } from './use-activity-announcements';
 import { useActivityFocus } from './use-activity-focus';
 
 export type ActivityCapsuleProps = {
-  position?: 'top-center' | 'bottom-center';
+  /** Where the capsule rests. Pass it with `onPositionChange` to control it, or to restore a saved place. */
+  position?: ActivityPosition;
+  /** Where it rests at first when `position` is not controlled. */
+  defaultPosition?: ActivityPosition;
+  /** Called when someone drags the capsule, or moves it from the list. */
+  onPositionChange?: (position: ActivityPosition) => void;
+  /** The places it can be moved to. All six by default; pass one or none to keep it still. */
+  positions?: readonly ActivityPosition[];
   spring?: SpringInput;
   world?: HaloWorldName;
   theme?: HaloTheme;
@@ -33,7 +42,10 @@ const DEFAULT_HOTKEY = ['altKey', 'KeyJ'];
 
 /** Shows every job started with `activity()`. Render it once, near the root of the app. */
 export function ActivityCapsule({
-  position = 'bottom-center',
+  position: controlledPosition,
+  defaultPosition = 'bottom-center',
+  onPositionChange,
+  positions = ALL_POSITIONS,
   spring = 'smooth',
   world = 'dichroic',
   theme = 'system',
@@ -49,6 +61,7 @@ export function ActivityCapsule({
   const panelRef = useRef<HTMLElement>(null);
   const [wantsOpen, setWantsOpen] = useState(false);
   const [setAside, setSetAside] = useState(0);
+  const [position, setPosition] = useControllableState(controlledPosition, defaultPosition, onPositionChange);
   const { politeRef, assertiveRef, announce } = useLiveAnnouncer();
   const { remember, onFocus } = useActivityFocus(rootRef, panelRef, hotkey);
 
@@ -89,7 +102,8 @@ export function ActivityCapsule({
       data-theme={theme}
       data-density={density}
       data-contained={contained || undefined}
-      data-y={position === 'top-center' ? 'top' : 'bottom'}
+      data-x={sidesOf(position).x}
+      data-y={sidesOf(position).y}
       style={{ '--halo-offset': `${offset}px`, ...style } as CSSProperties}
       onFocus={onFocus}
       onKeyDown={(event) => {
@@ -111,7 +125,13 @@ export function ActivityCapsule({
           onResume={resume}
           panelRef={panelRef}
           spring={spring}
-          anchor={position === 'top-center' ? 'top' : 'bottom'}
+          areaRef={rootRef}
+          position={position}
+          positions={positions}
+          onPositionChange={(next) => {
+            setPosition(next);
+            announce(`Moved to the ${next.replace('-', ' ')}.`, false);
+          }}
           label={label}
         />
       )}
