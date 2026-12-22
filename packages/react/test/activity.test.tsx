@@ -94,17 +94,17 @@ describe('summary', () => {
   it('puts a question ahead of a failure, and a failure ahead of running work', () => {
     const [a, b] = [activity('a'), activity('b')];
     activity('c');
-    a.fail('a stopped');
-    expect(summarise(jobs())).toEqual({ status: 'failed', text: 'a stopped', note: '2 running' });
+    a.fail('a stopped', { detail: 'Row 2 is empty' });
+    expect(summarise(jobs())).toEqual({ status: 'failed', text: 'a stopped', note: '2 running', detail: 'Row 2 is empty' });
     void b.ask('Continue?');
-    expect(summarise(jobs())).toEqual({ status: 'asking', text: 'Continue?', note: '1 running' });
+    expect(summarise(jobs())).toEqual({ status: 'asking', text: 'Continue?', note: '1 running', detail: 'b' });
   });
 
-  it('counts finished jobs instead of averaging progress', () => {
+  it('names the running jobs and counts finished ones instead of averaging progress', () => {
     activity('a').progress(0.9);
     activity('b');
     activity('c').done('c done');
-    expect(summarise(jobs())).toEqual({ status: 'running', text: '2 running', note: '1 of 3 finished' });
+    expect(summarise(jobs())).toEqual({ status: 'running', text: '2 running', note: '1 of 3 finished', detail: 'a, b' });
   });
 
   it('shows five sections at most, keeping the ones that need attention and their order', () => {
@@ -194,6 +194,15 @@ describe('<ActivityCapsule />', () => {
     clear.focus();
     fireEvent.click(clear);
     expect(document.activeElement).toBe(origin);
+  });
+
+  it('shows a job\'s latest detail under its title, and names the job that asks', () => {
+    render(<ActivityCapsule />);
+    const job = start('Exporting');
+    act(() => job.progress(0.5, '515 of 1,030 rows'));
+    expect(screen.getByRole('button', { name: /Exporting.*50%.*515 of 1,030 rows/ })).toBeTruthy();
+    act(() => void job.ask('Replace the old file?'));
+    expect(screen.getByRole('group', { name: 'Replace the old file?' }).textContent).toContain('Exporting');
   });
 
   it('cancels a job from the list', () => {

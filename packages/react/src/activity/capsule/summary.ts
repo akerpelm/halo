@@ -4,7 +4,7 @@ export const MAX_SEGMENTS = 5;
 
 const URGENCY: Record<ActivityStatus, number> = { asking: 0, failed: 1, running: 2, done: 3 };
 
-export type Summary = { status: ActivityStatus; text: string; note?: string };
+export type Summary = { status: ActivityStatus; text: string; note?: string; detail?: string };
 
 export const percent = (progress: number) => `${Math.floor(progress * 100)}%`;
 
@@ -21,21 +21,22 @@ export function visibleSegments(batch: readonly ActivityRecord[]) {
 }
 
 export function summarise(batch: readonly ActivityRecord[]): Summary {
-  const running = batch.filter((job) => job.status === 'running').length;
+  const titles = (status: ActivityStatus) => batch.filter((job) => job.status === status).map((job) => job.title);
+  const running = titles('running').length;
   const alsoRunning = running > 0 ? `${running} running` : undefined;
 
   const asking = batch.find((job) => job.question);
-  if (asking?.question) return { status: 'asking', text: asking.question.text, note: alsoRunning };
+  if (asking?.question) return { status: 'asking', text: asking.question.text, note: alsoRunning, detail: asking.title };
 
   const failed = batch.find((job) => job.status === 'failed');
-  if (failed) return { status: 'failed', text: failed.title, note: alsoRunning };
+  if (failed) return { status: 'failed', text: failed.title, note: alsoRunning, detail: failed.detail };
 
   const [only] = batch;
   if (only && batch.length === 1) {
     const note = only.status === 'running' && only.progress !== undefined ? percent(only.progress) : undefined;
-    return { status: only.status, text: only.title, note };
+    return { status: only.status, text: only.title, note, detail: only.detail };
   }
 
-  if (running === 0) return { status: 'done', text: `All ${batch.length} finished` };
-  return { status: 'running', text: `${running} running`, note: `${batch.length - running} of ${batch.length} finished` };
+  if (running === 0) return { status: 'done', text: `All ${batch.length} finished`, detail: titles('done').join(', ') };
+  return { status: 'running', text: `${running} running`, note: `${batch.length - running} of ${batch.length} finished`, detail: titles('running').join(', ') };
 }

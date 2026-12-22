@@ -29,7 +29,7 @@ export function Capsule({ jobs, open, asking, onOpenChange, panelRef, spring, an
   useCapsuleMorph({ capsuleRef, glassRef, contentRef, ringRef }, spring, reducedMotion, anchor);
 
   const batch = latestBatch(jobs);
-  const { status, text, note } = summarise(batch);
+  const { status, text, note, detail } = summarise(batch);
   const view = open ? 'list' : asking ? 'question' : 'pill';
 
   return (
@@ -44,12 +44,16 @@ export function Capsule({ jobs, open, asking, onOpenChange, panelRef, spring, an
             }}
             type="button"
             className="halo-activity-pill"
+            data-detailed={detail ? '' : undefined}
             aria-expanded={false}
             onClick={() => onOpenChange(true)}
           >
             <StatusIcon status={status} />
-            <span className="halo-activity-title">{text}</span>
-            {note && <span className="halo-activity-note">{note}</span>}
+            <span className="halo-activity-summary">
+              <span className="halo-activity-title">{text}</span>
+              {note && <span className="halo-activity-note">{note}</span>}
+              {detail && <span className="halo-activity-detail">{detail}</span>}
+            </span>
           </button>
         )}
         {view !== 'pill' && (
@@ -63,7 +67,7 @@ export function Capsule({ jobs, open, asking, onOpenChange, panelRef, spring, an
             aria-label={view === 'question' ? asking?.question?.text : label}
             className="halo-activity-panel"
           >
-            {open ? <List jobs={jobs} label={label} onClose={() => onOpenChange(false)} /> : asking && <Question job={asking} />}
+            {open ? <List jobs={jobs} label={label} onClose={() => onOpenChange(false)} /> : asking && <Question job={asking} source />}
           </div>
         )}
       </div>

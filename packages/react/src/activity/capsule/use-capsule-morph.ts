@@ -3,7 +3,7 @@ import { clamp } from '../../gesture/projection';
 import { type SpringInput, resolveSpring } from '../../spring/spring-config';
 import { PIXEL_PRECISION, createSpringValue } from '../../spring/spring-value';
 
-const RADIUS = 26;
+const RADIUS = 29;
 const REVEAL_FROM = 0.6;
 const REVEAL_SPAN = 0.35;
 

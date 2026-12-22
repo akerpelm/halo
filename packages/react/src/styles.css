@@ -1266,7 +1266,7 @@ dialog.halo-drawer::backdrop {
 .halo-activity-glass.halo-surface {
   position: absolute;
   inset: 0;
-  border-radius: 26px;
+  border-radius: 29px;
   will-change: transform;
 }
 .halo-activity[data-y='bottom'] .halo-activity-glass {
@@ -1299,7 +1299,7 @@ dialog.halo-drawer::backdrop {
   y: calc(var(--halo-ring-y, 0px) + 1.25px);
   width: calc(var(--halo-ring-w, 100%) - 2.5px);
   height: calc(var(--halo-ring-h, 100%) - 2.5px);
-  rx: 24.75px;
+  rx: 27.75px;
   fill: none;
   stroke-width: 2.5px;
 }
@@ -1335,7 +1335,7 @@ dialog.halo-drawer::backdrop {
   min-height: 52px;
   padding: 0 calc(var(--halo-pad-x) + 6px);
   border: 0;
-  border-radius: 26px;
+  border-radius: 29px;
   background: none;
   color: inherit;
   font: inherit;
@@ -1345,9 +1345,35 @@ dialog.halo-drawer::backdrop {
 .halo-activity[data-density='compact'] .halo-activity-pill {
   min-height: 44px;
 }
-.halo-activity-pill .halo-activity-title {
+.halo-activity-pill[data-detailed] {
+  width: 316px;
+  min-height: 58px;
+}
+.halo-activity-summary {
+  display: grid;
+  flex: 1;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 1px 12px;
+  min-width: 0;
+  line-height: 1.35;
+  text-align: start;
+}
+.halo-activity-summary > :is(.halo-activity-title, .halo-activity-detail) {
   overflow: hidden;
   text-overflow: ellipsis;
+}
+.halo-activity-summary > .halo-activity-detail {
+  grid-column: 1 / -1;
+  margin: 0;
+  overflow-wrap: normal;
+}
+.halo-activity-source {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 8px;
+  color: var(--halo-fg-muted);
+  font-size: 0.93em;
 }
 .halo-activity-pill:focus-visible,
 .halo-activity-panel:focus-visible {
@@ -1359,7 +1385,7 @@ dialog.halo-drawer::backdrop {
   width: 388px;
   max-width: 100%;
   padding: calc(var(--halo-pad-y) + 4px) calc(var(--halo-pad-x) + 4px);
-  border-radius: 26px;
+  border-radius: 29px;
   outline: none;
 }
 
