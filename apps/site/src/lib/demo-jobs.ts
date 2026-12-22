@@ -6,6 +6,7 @@ export type DemoJobs = ReturnType<typeof createDemoJobs>;
 
 export function createDemoJobs() {
   const jobs = new Set<ActivityJob>();
+  const closing = new AbortController();
   let stopped = false;
   const wait = (ms: number) => new Promise((resolve) => window.setTimeout(resolve, ms));
 
@@ -48,6 +49,9 @@ export function createDemoJobs() {
       await ramp(job, 0.4, 1, 2400, (p) => `${Math.min(3, Math.floor((p - 0.4) * 5) + 1)} of 3 emails`);
       job.done('3 reminders sent');
     },
+    async syncBank() {
+      await activity.run('Syncing with your bank', () => wait(9000), { done: { title: 'Bank synced', detail: '12 new payments' }, signal: closing.signal }).catch(() => undefined);
+    },
     async addNote() {
       const job = start('Drafting an invoice');
       await ramp(job, 0, 0.5, 900, () => 'Harbor & Pine');
@@ -68,7 +72,9 @@ export function createDemoJobs() {
     },
     stop() {
       stopped = true;
+      closing.abort();
       for (const job of jobs) job.dismiss();
+      activity.clear();
     },
   };
 }

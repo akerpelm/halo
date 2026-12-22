@@ -5,8 +5,8 @@ export function ActivitySection() {
   return (
     <Section
       id="activity"
-      title="Several jobs, one place"
-      lede="Each job gets its own section of the edge. Start all three, and switch tabs while they run."
+      title="Switch pages. The work keeps going."
+      lede="Start a few jobs, then move between Invoices, Clients and Reports. They stay in one place, each with its own part of the edge."
       className="border-t-0"
       wide
     >

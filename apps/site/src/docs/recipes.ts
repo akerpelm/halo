@@ -8,9 +8,9 @@ export const recipes: ReadonlyArray<{ id: string; title: string; when: string; p
     prompt: () => `Show this app's background work with Halo Activity. Read ${LLMS_URL} first.
 1. npm i halo-ui-react, and import 'halo-ui-react/styles.css' once in the root layout or entry file.
 2. Render <ActivityCapsule /> once near the root, outside the router outlet.
-3. Where each long task starts, call const job = activity('Exporting report'), named after what is happening.
-4. Call job.progress(value, detail) with a real value from 0 to 1. Leave it out when progress is unknown; never invent it.
-5. End every path with job.done(), job.fail() or job.dismiss(). In job.fail(), say why, and pass retry when trying again can work.
+3. Find the requests that take more than a few seconds and connect each by how it is made: fetch, axios and server actions go inside activity.run(); TanStack Query mutations get meta: mutationActivity({ title, done, failed }) after one connectQueryClient(queryClient). ${LLMS_URL} has the exact code for each. Leave quick requests and queries alone.
+4. Name each job after what is happening. Show a percentage only from real numbers; without one the job shows that it is working. Never invent progress.
+5. Set retry: false on anything that must not run twice, such as payments. In failed, say what stopped in plain words.
 Keep toasts for news that needs no answer.`,
   },
   {

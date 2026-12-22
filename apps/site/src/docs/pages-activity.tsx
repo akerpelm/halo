@@ -23,10 +23,13 @@ function CircleDemo() {
 export const activityPage: DocPage = {
   slug: 'activity',
   title: 'Activity',
-  lede: 'One small capsule for work that is still running. It fills as jobs progress, and opens when one needs an answer or a retry.',
+  lede: 'One small capsule for work that is still running. It stays with people as they move around your app, and speaks up when a job finishes, fails or needs an answer.',
   sections: [
     { id: 'start', title: 'Start a job' },
+    { id: 'when', title: 'When to use it' },
+    { id: 'request', title: 'Wrap a request' },
     { id: 'calls', title: 'What a job can do' },
+    { id: 'unknown', title: 'When you can’t tell how far along it is' },
     { id: 'ask', title: 'Ask a question' },
     { id: 'reply', title: 'Ask for a typed reply' },
     { id: 'fail', title: 'Offer a retry' },
@@ -42,7 +45,7 @@ export const activityPage: DocPage = {
     <>
       <H2 id="start">Start a job</H2>
       <P>
-        Render <C>{'<ActivityCapsule />'}</C> once near the root, then call <C>activity()</C> from anywhere, including outside React. Nothing shows until a job starts.
+        Render <C>{'<ActivityCapsule />'}</C> once near the root, then wrap your work in <C>activity.run()</C> from anywhere, including outside React. Nothing shows until a job starts.
       </P>
       <CodeBlock
         label="export.ts"
@@ -50,18 +53,76 @@ export const activityPage: DocPage = {
 
 <ActivityCapsule />
 
-const job = activity('Exporting Q4 report');
-job.progress(0.4, '412 of 1,030 rows');
-job.done('Q4 report ready', {
-  action: { label: 'Download', onClick: download },
+await activity.run('Exporting Q4 report', (job, signal) => exportReport({ signal }), {
+  done: (report) => ({
+    title: 'Q4 report ready',
+    action: { label: 'Download', onClick: () => download(report) },
+  }),
+  failed: 'Export stopped',
 });`}
       />
       <div className="my-6">
         <DemoActivity />
       </div>
-      <P>Activity is {sizes.activity} kB min+gzip. Use a toast for news that needs no answer, and activity for work people may wait for.</P>
+      <P>Activity is {sizes.activity} kB min+gzip.</P>
+      <H2 id="when">When to use it</H2>
+      <List
+        items={[
+          'Use activity for work that takes more than a few seconds, or that may need a person: exports, uploads, imports, AI agents.',
+          'Use a spinner on the button when the work takes about a second, or when people have to wait on that screen anyway.',
+          'Use a toast for news that needs no answer.',
+        ]}
+      />
+      <H2 id="request">Wrap a request</H2>
+      <P>
+        <C>activity.run()</C> gives you back what your function returns. It shows the job as working, then finished or failed. Cancel aborts the <C>signal</C>, so pass it on to your
+        request. <C>job.receive()</C> throws on an error status, which <C>fetch()</C> does not do by itself.
+      </P>
+      <CodeBlock
+        label="export-report.ts"
+        code={`const report = await activity.run(
+  'Exporting Q4 report',
+  async (job, signal) => job.receive(await fetch('/api/reports/q4', { signal })).blob(),
+  { done: 'Q4 report ready', failed: 'Export stopped' },
+);`}
+      />
+      <P>
+        After a failure the promise keeps waiting, because someone may press Try again. It resolves if a later try works, and rejects if they dismiss the job or cancel. Set{' '}
+        <C>retry: false</C> for work that must not run twice, such as a payment: it then rejects at once.
+      </P>
+      <P>
+        For axios, TanStack Query, server actions and long server jobs, see{' '}
+        <Link href="/docs/requests" className="text-ink underline decoration-line underline-offset-4 hover:decoration-ink">
+          Connect your requests
+        </Link>
+        .
+      </P>
       <H2 id="calls">What a job can do</H2>
+      <P>
+        Your function gets the job as its first argument, so it can report progress or ask a question. When the work is not one function, call <C>activity()</C> and finish the job
+        yourself.
+      </P>
+      <CodeBlock
+        label="import.ts"
+        code={`const job = activity('Importing clients');
+job.progress(0.4, 'Row 136 of 340');
+job.done('340 clients imported');`}
+      />
       <PropTable rows={activityFunctions} caption="activity functions" nameLabel="Function" />
+      <H2 id="unknown">When you can’t tell how far along it is</H2>
+      <P>
+        Many requests only say when they finish. Leave <C>progress()</C> out, and a short light travels along the edge with no percentage. After five seconds the job also says how long it has been going. Press Sync bank above to see it. If you know which step it is on, say so with <C>update()</C>. Pass <C>undefined</C> to go back to
+        that state, for example when an upload is sent and the server is still working on it.
+      </P>
+      <CodeBlock
+        label="upload.ts"
+        code={`const job = activity('Uploading photo');
+request.upload.onprogress = ({ loaded, total, lengthComputable }) => {
+  job.progress(lengthComputable ? loaded / total : undefined);
+};
+request.upload.onload = () => job.progress(undefined, 'Processing');
+request.onload = () => job.done('Photo uploaded');`}
+      />
       <H2 id="ask">Ask a question</H2>
       <P>
         <C>ask()</C> opens the capsule and waits. It always settles: if the job ends before anyone answers, you get <C>false</C>.

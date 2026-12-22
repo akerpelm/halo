@@ -71,6 +71,13 @@ export const docsRoutes: readonly DocRoute[] = [
   ),
   doc(
     'Components',
+    'requests',
+    'Connect your requests',
+    'Show fetch, axios and TanStack Query progress in React · Halo',
+    'Show background requests from fetch, axios, TanStack Query and server actions in one capsule: working, finished, or failed with a retry. Percentages only when the size is known.',
+  ),
+  doc(
+    'Components',
     'toast',
     'Toast',
     'Toast for React: API and Toaster props · Halo',

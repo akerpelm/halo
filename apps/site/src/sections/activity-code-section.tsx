@@ -4,7 +4,7 @@ import { Section } from '../components/section';
 const details = [
   ['It never takes the keyboard', 'A question can open while someone is typing. Focus stays where it was.'],
   ['Alt+J goes straight to it', 'Escape or “Later” puts it aside, and the capsule keeps a Review button.'],
-  ['ask() always comes back', 'If the job ends before anyone answers, your code gets false.'],
+  ['A retry still returns the result', 'If the first try fails and the second works, your await gets the report.'],
   ['Screen readers hear what matters', 'Starts, questions, failures and results are announced. Progress is not.'],
 ] as const;
 
@@ -12,14 +12,11 @@ const code = `import { ActivityCapsule, activity } from 'halo-ui-react/activity'
 
 <ActivityCapsule />
 
-const job = activity('Writing 3 reminders');
-
-job.progress(0.4, '2 of 5 invoices read');
-
-const ok = await job.ask('Send reminders?');
-if (ok) await sendAll();
-
-job.done(ok ? '3 reminders sent' : 'Not sent');`;
+const report = await activity.run(
+  'Exporting Q4 report',
+  (job, signal) => fetchReport({ signal }),
+  { done: 'Q4 report ready', failed: 'Export stopped' },
+);`;
 
 export function ActivityCodeSection() {
   return (
@@ -28,12 +25,12 @@ export function ActivityCodeSection() {
       title="One call, from anywhere"
       lede={
         <>
-          Render <code className="text-[0.92em] whitespace-nowrap">{'<ActivityCapsule />'}</code> once. Then call <code className="text-[0.92em]">activity()</code> from an event
-          handler, a store or an agent’s tool.
+          Render <code className="text-[0.92em] whitespace-nowrap">{'<ActivityCapsule />'}</code> once. Then wrap any request in <code className="text-[0.92em] whitespace-nowrap">activity.run()</code>. It
+          shows the work, says how it ended, and adds Cancel and “Try again”.
         </>
       }
     >
-      <CodeBlock label="reminders.tsx" code={code} />
+      <CodeBlock label="export.tsx" code={code} />
       <dl className="m-0 mt-12 grid gap-x-8 gap-y-6 sm:grid-cols-2">
         {details.map(([term, detail]) => (
           <div key={term} className="border-t border-line pt-4">

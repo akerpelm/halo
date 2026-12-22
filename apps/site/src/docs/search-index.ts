@@ -1,4 +1,4 @@
-import { type PropRow, activityFunctions, activityProps, activityTokens, chatActivityOptions, drawerParts, drawerRootProps, popoverParts, popoverRootProps, selectors, swipeGroupProps, swipeParts, toastFunctions, toastOptions, toasterProps, tokens } from './api';
+import { type PropRow, activityFunctions, activityProps, activityTokens, chatActivityOptions, requestFunctions, drawerParts, drawerRootProps, popoverParts, popoverRootProps, selectors, swipeGroupProps, swipeParts, toastFunctions, toastOptions, toasterProps, tokens } from './api';
 import { docPages } from './pages';
 import { propId } from './prop-table';
 
@@ -17,6 +17,7 @@ export function buildIndex(): Entry[] {
     for (const r of list) entries.push({ label: r.name, kind, href: `/docs/${slug}#${propId(r.name)}`, hint: `${where} · ${r.description}` });
   };
   rows(activityFunctions, 'Function', 'activity', 'Activity');
+  rows(requestFunctions, 'Function', 'requests', 'Requests');
   rows(activityProps, 'Prop', 'activity', 'ActivityCapsule');
   rows(chatActivityOptions, 'Option', 'activity', 'useChatActivity');
   rows(activityTokens, 'Token', 'activity', 'ActivityCapsule');

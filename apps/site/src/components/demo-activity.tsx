@@ -59,6 +59,7 @@ export function DemoActivity({ autoStart = false }: { autoStart?: boolean }) {
           <Button onClick={() => void jobs.current?.exportReport()}>Export Q4</Button>
           <Button onClick={() => void jobs.current?.importClients()}>Import clients</Button>
           <Button onClick={() => void jobs.current?.sendReminders()}>Send reminders</Button>
+          <Button onClick={() => void jobs.current?.syncBank()}>Sync bank</Button>
         </div>
       </div>
       <ul aria-label={tab} className="m-0 list-none px-4 py-0 sm:px-7">

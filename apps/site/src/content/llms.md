@@ -12,13 +12,19 @@ All components are client components (the bundle starts with 'use client').
 
 ## Activity
 
-For work that is still running: uploads, exports, imports, AI agents. Render `<ActivityCapsule />` once near the app root. Call `activity()` from anywhere, including outside React.
+For work that is still running: uploads, exports, imports, AI agents. Render `<ActivityCapsule />` once near the app root. Wrap async work in `activity.run()` from anywhere, including outside React. Not for work of about a second: use a spinner on the button.
 
 ```tsx
 import { ActivityCapsule, activity } from 'halo-ui-react/activity';
 
 <ActivityCapsule />
 
+const report = await activity.run('Exporting Q4 report', (job, signal) => exportReport({ signal }), {
+  done: 'Q4 report ready',
+  failed: 'Export stopped',
+});
+
+// When the work is not one function, finish the job yourself:
 const job = activity('Writing 3 reminders', { onCancel: stop });
 job.progress(0.4, '2 of 5 invoices read');
 const ok = await job.ask('Send reminders to 3 clients?', { detail: 'They owe $4,135.', confirm: 'Send reminders', deny: 'Don’t send' });
@@ -26,8 +32,9 @@ if (ok) await sendAll();
 job.done(ok ? '3 reminders sent' : 'Reminders not sent');
 ```
 
+- activity.run(title, work(job, signal), { done, failed, detail, retry, signal }) → Promise<T>. Finishes or fails the job by itself and adds Cancel (aborts signal) and "Try again". done (required) and failed take a string, { title, detail, … }, or a function of the result or error. After a failure the promise stays pending until a later try works (resolves) or someone dismisses or cancels (rejects). Use retry: false for work that must not run twice, such as payments: it rejects at once. Inside work, job has update, progress, transfer, receive, ask and askText only.
 - job.update(title, { detail }?). Rename the job as it moves to a new step.
-- job.progress(value 0 to 1, detail?). Omit it when progress is unknown.
+- job.progress(value 0 to 1, detail?). Omit it, or pass undefined, when progress is unknown: the capsule then shows that it is working, and after five seconds how long it has been going.
 - job.ask(question, { detail, facts, confirm, deny, emphasis, signal }) → Promise<boolean>. Opens the capsule. Resolves false if the job ends before anyone answers. facts ([{ label, value }]) lists exactly what is being approved. emphasis 'none' favours neither button. Aborting signal takes the question back.
 - job.askText(question, { detail, facts, placeholder, suggestions, submit, signal }) → Promise<string | null>. Opens a text field. Resolves null if the job ends before anyone answers.
 - job.fail(title, { detail, retry, retryLabel }). Opens the capsule. Retrying returns the job to running; keep using the same job.
@@ -36,6 +43,14 @@ job.done(ok ? '3 reminders sent' : 'Reminders not sent');
 - Look: shape ('pill' default, or 'circle', which grows into words when someone is needed), radius (preset or px, max 40), coat ([c1, c2, c3] edge colours), icons ({ running, asking, failed, done }), labels (translate every built-in word), classNames ({ capsule, closed, card, title, detail, button, primaryButton, input }), renderClosed((summary) => ReactNode; no controls inside).
 - CSS custom properties on `.halo-activity`: --halo-activity-size (46px), --halo-activity-width (388px), --halo-activity-radius (29px), --halo-activity-control-radius (999px, buttons and reply field), --halo-ring-width (2.5px), --halo-ring-track.
 With the AI SDK, useChatActivity(chat, { title, step, approval, done, failed }) from 'halo-ui-react/activity' shows a useChat() result as one job, including tool approvals. Set sendAutomaticallyWhen: lastAssistantMessageIsCompleteWithApprovalResponses on useChat so the agent carries on after an answer.
+
+Connect requests like this. Do not write your own wrappers:
+- fetch: `activity.run(title, async (job, signal) => job.receive(await fetch(url, { signal })).json(), { done, failed })`. job.receive throws on an error status and shows download progress when Content-Length is known. Read the body from what it returns.
+- axios: pass `signal` and `onUploadProgress: job.transfer` (or onDownloadProgress) in the request config, inside activity.run.
+- XMLHttpRequest: `request.upload.onprogress = job.transfer`.
+- TanStack Query mutations: call `connectQueryClient(queryClient)` once in the browser, then set `meta: mutationActivity<Data, Variables>({ title, done, failed, detail, retry })` on each useMutation. Leave mutationFn alone. No Cancel and no percentage; if you need them, use activity.run inside mutationFn and no meta. Never use both on one mutation: it would show two jobs. Queries are not connected.
+- Server actions: `activity.run(title, () => action(input), { done, failed })`. Cancel does not stop the server.
+- Work that outlives the request: start it and poll its status inside one activity.run, passing real numbers to job.progress. Use retry: false if starting twice is unsafe.
 
 For any other AI agent, start one job per run, update() at each step, and pass its questions to ask(). confirm and deny can be any two choices:
 

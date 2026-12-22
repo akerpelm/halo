@@ -17,6 +17,7 @@ import { drawerParts, drawerRootProps, selectors, toastFunctions, toastOptions, 
 import { Plaque } from './plaque';
 import { PropTable } from './prop-table';
 import { activityPage } from './pages-activity';
+import { requestsPage } from './pages-requests';
 import { popoverPage, swipePage } from './pages-components';
 import { accessibilityPage, nextjsPage } from './pages-guides';
 import { migrateSonnerPage, migrateVaulPage } from './pages-migrate';
@@ -602,6 +603,7 @@ export const docPages: readonly DocPage[] = [
   migrateSonnerPage,
   migrateVaulPage,
   activityPage,
+  requestsPage,
   toastPage,
   drawerPage,
   popoverPage,

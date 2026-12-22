@@ -148,7 +148,8 @@ export const swipeParts: PropRow[] = [
 
 export const activityFunctions: PropRow[] = [
   { name: 'activity(title, options?)', type: 'ActivityJob', description: 'Starts a job and returns the calls below. Options: detail, a second line; onCancel, which adds a Cancel button to the job in the list.' },
-  { name: 'job.progress(value, detail?)', type: '0 to 1', description: 'Fills this job’s section of the edge. Leave it out when you cannot tell how far along you are.' },
+  { name: 'activity.run(title, work, options)', type: 'Promise<T>', description: 'Runs work(job, signal) as a job and returns its result. Options: done, required, and failed, each words or a function that returns them; detail; retry, true by default; signal, which cancels it from your code.' },
+  { name: 'job.progress(value, detail?)', type: '0 to 1, or undefined', description: 'Fills this job’s section of the edge. Leave it out, or pass undefined, when you cannot tell how far along you are: a light travels along the edge instead.' },
   { name: 'job.update(title, options?)', type: 'void', description: 'Changes the title while the job runs.' },
   { name: 'job.ask(question, options?)', type: 'Promise<boolean>', description: 'Opens the capsule with two buttons and waits. Options: detail, facts, confirm, deny, emphasis and signal. Resolves false if the job ends first.' },
   { name: 'job.askText(question, options?)', type: 'Promise<string | null>', description: 'Opens the capsule with a field and waits. Options: detail, facts, signal, placeholder, suggestions and submit. Resolves null if the job ends first.' },
@@ -156,6 +157,13 @@ export const activityFunctions: PropRow[] = [
   { name: 'job.done(title, options?)', type: 'void', description: 'Finishes the job. The result stays until someone clears it. Options: detail and action.' },
   { name: 'job.dismiss()', type: 'void', description: 'Takes the job away without a result.' },
   { name: 'activity.clear()', type: 'void', description: 'Clears every finished job.' },
+];
+
+export const requestFunctions: PropRow[] = [
+  { name: 'job.receive(response)', type: 'Response', description: 'Throws on an error status, with the response as the error’s cause. Shows progress while you read the body, if its size is known.' },
+  { name: 'job.transfer(event)', type: 'void', description: 'Takes a progress event with loaded and total, such as the ones from axios and XMLHttpRequest. No total means no percentage.' },
+  { name: 'connectQueryClient(queryClient)', type: '() => void', description: 'Shows every mutation described with mutationActivity(). Call it once, in the browser. Returns a function that disconnects it.' },
+  { name: 'mutationActivity(options)', type: 'meta for a mutation', description: 'Options: title, words or a function of the variables; done, required; failed; detail; retry, true by default.' },
 ];
 
 export const activityProps: PropRow[] = [
@@ -174,7 +182,7 @@ export const activityProps: PropRow[] = [
   { name: 'icons', type: '{ running, asking, failed, done }', description: 'Replace the icon for any status.' },
   { name: 'labels', type: 'Partial<ActivityLabels>', description: 'Change or translate every built-in word, including the ones only screen readers hear.' },
   { name: 'classNames', type: '{ capsule, closed, card, title, detail, button, primaryButton, input }', description: 'Add a class to any part, such as Tailwind utilities.' },
-  { name: 'renderClosed', type: '(summary) => ReactNode', description: 'Draw the inside of the closed capsule. You get status, text, note, action, progress and running.' },
+  { name: 'renderClosed', type: '(summary) => ReactNode', description: 'Draw the inside of the closed capsule. You get status, text, note, elapsed, action, progress and running.' },
 ];
 
 export const chatActivityOptions: PropRow[] = [

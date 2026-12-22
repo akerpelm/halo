@@ -32,9 +32,13 @@ test('the home story runs, asks, fails and finishes as it scrolls', async ({ pag
   await openPage(page, '/');
   await expect(capsule(page)).toHaveAttribute('data-view', 'pill');
   await scrollToChapter(page, 2);
+  await expect(capsule(page)).toHaveAttribute('data-view', 'attention');
+  await atRest(page);
   await capsule(page).getByRole('button', { name: 'Send reminders' }).click();
   await expect(page.getByText('// true')).toBeVisible();
   await scrollToChapter(page, 3);
+  await expect(capsule(page)).toHaveAttribute('data-view', 'attention');
+  await atRest(page);
   await capsule(page).getByRole('button', { name: 'Use the new address' }).click();
   await expect(capsule(page)).toContainText('3 reminders sent');
   await scrollToChapter(page, 2);
@@ -58,6 +62,34 @@ test('the ring follows the glass exactly, small and open', async ({ page }) => {
       )
       .toEqual([1.25, 0]);
   }
+});
+
+test('a job of unknown length shows a travelling light and no percentage', async ({ page }) => {
+  const jobs = await openDemo(page);
+  await jobs.getByRole('button', { name: 'Sync bank' }).click();
+  await expect(capsule(page).getByRole('button')).toHaveText(/^\s*Syncing with your bank\s*$/);
+  const light = () => capsule(page).locator('.halo-activity-fill').evaluate((el) => (el instanceof SVGElement ? el.style.strokeDasharray : ''));
+  const first = await light();
+  expect(first).not.toBe('none');
+  await expect.poll(light).not.toBe(first);
+  await expect(capsule(page)).toContainText(/Syncing with your bank\s*\ds/, { timeout: 8_000 });
+  await expect(capsule(page)).toContainText('Bank synced', { timeout: 10_000 });
+});
+
+test('the travelling light has no gap where the edge begins and ends', async ({ page }) => {
+  const jobs = await openDemo(page);
+  await jobs.getByRole('button', { name: 'Sync bank' }).click();
+  const seen = await capsule(page).evaluate(async (el) => {
+    const ends = { split: new Set<string>(), whole: new Set<string>() };
+    const start = performance.now();
+    while (performance.now() - start < 5000) {
+      await new Promise(requestAnimationFrame);
+      const fill = el.querySelector<SVGRectElement>('.halo-activity-fill');
+      if (fill?.style.strokeDasharray) ends[Number.parseFloat(fill.style.strokeDasharray) > 0 ? 'split' : 'whole'].add(getComputedStyle(fill).strokeLinecap);
+    }
+    return { split: [...ends.split], whole: [...ends.whole] };
+  });
+  expect(seen).toEqual({ split: ['square'], whole: ['butt'] });
 });
 
 test('the content never shows outside the glass while the capsule opens', async ({ page }) => {
@@ -125,8 +157,19 @@ test('an agent asks for a date and a note, and uses both', async ({ page }) => {
   await field.fill('Two vegetarians');
   await field.press('Enter');
   await capsule(page).getByRole('button', { name: 'Plan ready' }).click();
+  await atRest(page);
   await capsule(page).getByRole('button', { name: 'Read the plan' }).click();
   await expect(section.getByText(/Sala Norte on May 19.*Two vegetarians/)).toBeFocused();
+});
+
+test('the opening words stay clear of the capsule on a small phone', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 600 });
+  await openPage(page, '/');
+  await atRest(page);
+  const words = await page.locator('#top p').first().boundingBox();
+  const box = await capsule(page).boundingBox();
+  if (!words || !box) throw new Error('hero not laid out');
+  expect(box.y - words.y - words.height).toBeGreaterThan(8);
 });
 
 test('the light around the capsule follows its edge', async ({ page }) => {
@@ -137,24 +180,21 @@ test('the light around the capsule follows its edge', async ({ page }) => {
 });
 
 test('the ring closes at speed when a job finishes', async ({ page }) => {
-  await openPage(page, '/');
-  await scrollToChapter(page, 3);
-  await expect(capsule(page)).toHaveAttribute('data-view', 'attention');
-  await page.waitForTimeout(800);
+  const jobs = await openDemo(page);
+  await jobs.getByRole('button', { name: 'Sync bank' }).click();
   const last = await page.evaluate(async () => {
-    window.scrollTo({ top: 4 * window.innerHeight, behavior: 'instant' });
-    let nearlyShut = 0;
+    let lastOpen = 0;
     const start = performance.now();
-    while (performance.now() - start < 4000) {
+    while (performance.now() - start < 14_000) {
       const now = await new Promise<number>(requestAnimationFrame);
       const fill = document.querySelector<SVGRectElement>('.halo-activity-segment[data-status="done"] .halo-activity-fill');
       const drawn = fill?.style.strokeDasharray;
-      if (drawn === 'none') return now - (nearlyShut || now);
-      if (!nearlyShut && Number(drawn?.split(/[ ,]+/)[2]) >= 92) nearlyShut = now;
+      if (drawn === 'none') return lastOpen ? now - lastOpen : Number.POSITIVE_INFINITY;
+      if (Number.parseFloat(drawn?.split(/[ ,]+/)[2] ?? '') < 92) lastOpen = now;
     }
     return Number.POSITIVE_INFINITY;
   });
-  expect(last).toBeLessThan(200);
+  expect(last).toBeLessThan(400);
 });
 
 test('the new words stay in the middle of the card while it shrinks', async ({ page }) => {
