@@ -8,6 +8,7 @@ export default defineConfig({
     spring: 'src/spring/index.ts',
     popover: 'src/popover/index.ts',
     swipe: 'src/swipe/index.ts',
+    activity: 'src/activity/index.ts',
   },
   format: ['esm', 'cjs'],
   dts: true,

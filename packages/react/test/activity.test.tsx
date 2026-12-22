@@ -1,0 +1,227 @@
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { StrictMode } from 'react';
+import { renderToString } from 'react-dom/server';
+import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
+import { ActivityCapsule, type ActivityJob, activity } from '../src/activity';
+import { latestBatch, summarise, visibleSegments } from '../src/activity/capsule/summary';
+import { sectionAt } from '../src/activity/ring/segment-motion';
+import { activityStore } from '../src/activity/store/activity-store';
+
+beforeAll(() => {
+  globalThis.ResizeObserver = class {
+    observe() {}
+    disconnect() {}
+    unobserve() {}
+  };
+  window.matchMedia = (query: string) =>
+    ({ matches: true, media: query, addEventListener() {}, removeEventListener() {} }) as unknown as MediaQueryList;
+});
+
+afterEach(() => {
+  cleanup();
+  for (const job of activityStore.getSnapshot()) activityStore.remove(job.id);
+});
+
+const jobs = () => activityStore.getSnapshot();
+const start = (title: string, options?: Parameters<typeof activity>[1]) => {
+  let job: ActivityJob | undefined;
+  act(() => {
+    job = activity(title, options);
+  });
+  if (!job) throw new Error('job not started');
+  return job;
+};
+
+describe('activity()', () => {
+  it('clamps progress and ignores it once the job is done', () => {
+    const job = activity('Export');
+    job.progress(4);
+    expect(jobs()[0]?.progress).toBe(1);
+    job.progress(Number.NaN);
+    expect(jobs()[0]?.progress).toBe(0);
+    job.done('Ready');
+    job.progress(0.2);
+    expect(jobs()[0]).toMatchObject({ status: 'done', title: 'Ready', progress: 0 });
+  });
+
+  it('keeps a question open while other progress arrives', () => {
+    const job = activity('Reminders');
+    void job.ask('Send?');
+    job.progress(0.5);
+    expect(jobs()[0]).toMatchObject({ status: 'asking', progress: 0.5 });
+  });
+
+  it.each([
+    ['the job is done', (job: ActivityJob) => job.done('Done')],
+    ['the job fails', (job: ActivityJob) => job.fail('Failed')],
+    ['the job is dismissed', (job: ActivityJob) => job.dismiss()],
+    ['another question replaces it', (job: ActivityJob) => void job.ask('Another?')],
+  ])('answers false when %s before anyone replies', async (_, end) => {
+    const job = activity('Reminders');
+    const answer = job.ask('Send?');
+    end(job);
+    await expect(answer).resolves.toBe(false);
+  });
+
+  it('answers false at once when the job has already gone', async () => {
+    const job = activity('Reminders');
+    job.dismiss();
+    await expect(job.ask('Send?')).resolves.toBe(false);
+  });
+
+  it('goes back to its running title on retry, then calls retry once', () => {
+    const retry = vi.fn();
+    const job = activity('Importing');
+    job.fail('Import stopped', { retry });
+    activityStore.retry(jobs()[0]?.id ?? 0);
+    activityStore.retry(jobs()[0]?.id ?? 0);
+    expect(jobs()[0]).toMatchObject({ status: 'running', title: 'Importing' });
+    expect(retry).toHaveBeenCalledOnce();
+  });
+
+  it('starts a new batch only when nothing is live', () => {
+    const first = activity('one');
+    activity('two').done('two done');
+    expect(latestBatch(jobs()).map((job) => job.title)).toEqual(['one', 'two done']);
+    first.done('one done');
+    activity('three');
+    expect(latestBatch(jobs()).map((job) => job.title)).toEqual(['three']);
+    expect(jobs()).toHaveLength(3);
+  });
+});
+
+describe('summary', () => {
+  it('puts a question ahead of a failure, and a failure ahead of running work', () => {
+    const [a, b] = [activity('a'), activity('b')];
+    activity('c');
+    a.fail('a stopped');
+    expect(summarise(jobs())).toEqual({ status: 'failed', text: 'a stopped', note: '2 running' });
+    void b.ask('Continue?');
+    expect(summarise(jobs())).toEqual({ status: 'asking', text: 'Continue?', note: '1 running' });
+  });
+
+  it('counts finished jobs instead of averaging progress', () => {
+    activity('a').progress(0.9);
+    activity('b');
+    activity('c').done('c done');
+    expect(summarise(jobs())).toEqual({ status: 'running', text: '2 running', note: '1 of 3 finished' });
+  });
+
+  it('shows five sections at most, keeping the ones that need attention and their order', () => {
+    const all = Array.from({ length: 8 }, (_, i) => activity(`job ${i}`));
+    all[7]?.fail('job 7 stopped');
+    all[0]?.done('job 0 done');
+    expect(visibleSegments(jobs()).map((job) => job.title)).toEqual(['job 1', 'job 2', 'job 3', 'job 4', 'job 7 stopped']);
+  });
+
+  it('gives every job an equal section that does not overlap the next', () => {
+    const sections = [0, 1, 2].map((index) => sectionAt(index, 3));
+    expect(new Set(sections.map((s) => s.length.toFixed(6))).size).toBe(1);
+    expect((sections[0]?.start ?? 0) + (sections[0]?.length ?? 0)).toBeLessThan(sections[1]?.start ?? 0);
+  });
+});
+
+describe('<ActivityCapsule />', () => {
+  it('renders an empty landmark on the server even when jobs exist', () => {
+    activity('Export');
+    const html = renderToString(<ActivityCapsule />);
+    expect(html).toContain('Activity (alt+J)');
+    expect(html).not.toContain('Export');
+  });
+
+  it('asks, and returns the answer of the button that was pressed', async () => {
+    render(<ActivityCapsule />);
+    const job = start('Reminders');
+    let answer: Promise<boolean> | undefined;
+    act(() => {
+      answer = job.ask('Send to 3 clients?', { confirm: 'Send reminders', deny: 'Don’t send' });
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Send reminders' }));
+    await expect(answer).resolves.toBe(true);
+    expect(jobs()[0]?.status).toBe('running');
+  });
+
+  it('does not move focus when a question appears while someone is typing', () => {
+    render(
+      <>
+        <input aria-label="Name" />
+        <ActivityCapsule />
+      </>,
+    );
+    screen.getByLabelText('Name').focus();
+    const job = start('Reminders');
+    act(() => void job.ask('Send?'));
+    expect(document.activeElement).toBe(screen.getByLabelText('Name'));
+  });
+
+  it('puts a question aside with Escape without answering it', () => {
+    render(<ActivityCapsule />);
+    const job = start('Reminders');
+    const answered = vi.fn();
+    act(() => void job.ask('Send?').then(answered));
+    fireEvent.keyDown(screen.getByRole('button', { name: 'Yes' }), { key: 'Escape' });
+    expect(screen.queryByRole('button', { name: 'Yes' })).toBeNull();
+    expect(jobs()[0]?.status).toBe('asking');
+    fireEvent.click(screen.getByRole('button', { name: /Send\?/ }));
+    expect(screen.getByRole('button', { name: 'Yes' })).toBeTruthy();
+    expect(answered).not.toHaveBeenCalled();
+  });
+
+  it('moves focus into the list, keeps it there when a row button goes, and returns it once cleared', () => {
+    render(
+      <StrictMode>
+        <button type="button">Export</button>
+        <ActivityCapsule />
+      </StrictMode>,
+    );
+    const origin = screen.getByRole('button', { name: 'Export' });
+    origin.focus();
+    const job = start('Importing');
+    act(() => job.fail('Import stopped', { retry: () => undefined }));
+    const pill = screen.getByRole('button', { name: /Import stopped/ });
+    pill.focus();
+    fireEvent.click(pill);
+    const list = screen.getByRole('group', { name: 'Activity' });
+    expect(document.activeElement).toBe(list);
+
+    const retry = screen.getByRole('button', { name: 'Try again' });
+    retry.focus();
+    fireEvent.click(retry);
+    expect(document.activeElement).toBe(list);
+
+    act(() => job.done('Imported'));
+    const clear = screen.getByRole('button', { name: 'Clear finished' });
+    clear.focus();
+    fireEvent.click(clear);
+    expect(document.activeElement).toBe(origin);
+  });
+
+  it('cancels a job from the list', () => {
+    const onCancel = vi.fn();
+    render(<ActivityCapsule />);
+    start('Export', { onCancel });
+    fireEvent.click(screen.getByRole('button', { name: 'Export' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Cancel: Export' }));
+    expect(onCancel).toHaveBeenCalledOnce();
+    expect(jobs()).toHaveLength(0);
+  });
+
+  it('announces failures assertively and progress not at all', () => {
+    vi.useFakeTimers();
+    const { container } = render(<ActivityCapsule />);
+    const read = (politeness: string) => container.querySelector(`[aria-live="${politeness}"]`)?.textContent;
+    const job = start('Importing');
+    act(() => vi.advanceTimersByTime(100));
+    expect(read('polite')).toBe('Importing.');
+    act(() => job.progress(0.5));
+    act(() => vi.advanceTimersByTime(100));
+    expect(read('polite')).toBe('Importing.');
+    act(() => job.fail('Import stopped', { detail: 'Row 214 has no email' }));
+    act(() => vi.advanceTimersByTime(100));
+    expect(read('assertive')).toBe('Import stopped. Row 214 has no email.');
+    act(() => void job.ask('Skip it?', { detail: 'The rest is fine.' }));
+    act(() => vi.advanceTimersByTime(100));
+    expect(read('polite')).toBe('Skip it? The rest is fine.');
+    vi.useRealTimers();
+  });
+});

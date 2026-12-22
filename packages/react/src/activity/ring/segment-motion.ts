@@ -1,0 +1,47 @@
+import { fromDuration } from '../../spring/spring-config';
+import { createSpringValue } from '../../spring/spring-value';
+
+export type Section = { start: number; length: number };
+
+const GAP = 1.6;
+const PRECISION = { restDelta: 0.05, restSpeed: 0.5 };
+const LAYOUT_SPRING = fromDuration(0.45);
+const FILL_SPRING = fromDuration(0.6);
+
+/** Where a job's section sits on an edge that is 100 units around. */
+export function sectionAt(index: number, count: number): Section {
+  if (count === 1) return { start: 0, length: 100 };
+  return { start: (index * 100) / count + GAP / 2, length: 100 / count - GAP };
+}
+
+const dash = (start: number, length: number) => `0 ${start} ${Math.max(0, length)} 200`;
+
+export function createSegmentMotion(initial: Section, entering: boolean, draw: (track: string, fill: string) => void) {
+  const paint = () => draw(dash(start.get(), length.get()), dash(start.get(), (length.get() * fill.get()) / 100));
+  const start = createSpringValue(entering ? initial.start + initial.length : initial.start, LAYOUT_SPRING, paint, PRECISION);
+  const length = createSpringValue(entering ? 0 : initial.length, LAYOUT_SPRING, paint, PRECISION);
+  const fill = createSpringValue(0, FILL_SPRING, paint, PRECISION);
+  let measured = true;
+
+  return {
+    paint,
+    place(section: Section, instant: boolean) {
+      const move = instant ? 'set' : 'to';
+      start[move](section.start);
+      length[move](section.length);
+    },
+    fillTo(progress: number | undefined, instant: boolean) {
+      if (progress === undefined) {
+        measured = false;
+        fill.set(100);
+        return;
+      }
+      if (!measured) fill.set(0);
+      measured = true;
+      fill[instant ? 'set' : 'to'](progress * 100);
+    },
+    stop() {
+      for (const value of [start, length, fill]) value.stop();
+    },
+  };
+}

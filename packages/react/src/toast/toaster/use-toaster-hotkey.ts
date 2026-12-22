@@ -1,6 +1,6 @@
 import { type RefObject, useCallback, useEffect, useRef } from 'react';
 
-const isPressed = (hotkey: readonly string[], event: KeyboardEvent) =>
+export const isPressed = (hotkey: readonly string[], event: KeyboardEvent) =>
   hotkey.every((key) => (event as unknown as Record<string, unknown>)[key] === true || event.code === key);
 
 export const hotkeyLabel = (hotkey: readonly string[]) =>

@@ -32,6 +32,7 @@ const sizes = {
   spring: await measureEntry('spring'),
   popover: await measureEntry('popover'),
   swipe: await measureEntry('swipe'),
+  activity: await measureEntry('activity'),
   styles: await measureStyles(),
 };
 
@@ -43,6 +44,7 @@ const table = [
   `| \`halo-ui-react/drawer\` | ${sizes.drawer} kB (includes springs) |`,
   `| \`halo-ui-react/popover\` | ${sizes.popover} kB (includes springs) |`,
   `| \`halo-ui-react/swipe\` | ${sizes.swipe} kB (includes springs) |`,
+  `| \`halo-ui-react/activity\` | ${sizes.activity} kB (includes springs) |`,
   `| \`halo-ui-react/spring\` | ${sizes.spring} kB |`,
   `| \`styles.css\` | ${sizes.styles} kB |`,
   '',

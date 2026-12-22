@@ -27,7 +27,8 @@
     "snackbar",
     "popover",
     "swipe-actions",
-    "swipe"
+    "swipe",
+    "progress"
   ],
   "type": "module",
   "sideEffects": [
@@ -58,6 +59,9 @@
       ],
       "swipe": [
         "./dist/swipe.d.ts"
+      ],
+      "activity": [
+        "./dist/activity.d.ts"
       ]
     }
   },
@@ -120,6 +124,16 @@
       "require": {
         "types": "./dist/swipe.d.cts",
         "default": "./dist/swipe.cjs"
+      }
+    },
+    "./activity": {
+      "import": {
+        "types": "./dist/activity.d.ts",
+        "default": "./dist/activity.js"
+      },
+      "require": {
+        "types": "./dist/activity.d.cts",
+        "default": "./dist/activity.cjs"
       }
     },
     "./styles.css": "./dist/styles.css",

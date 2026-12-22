@@ -17,6 +17,7 @@ export default defineConfig({
       { find: 'halo-ui-react/drawer', replacement: lib('drawer/index.ts') },
       { find: 'halo-ui-react/popover', replacement: lib('popover/index.ts') },
       { find: 'halo-ui-react/swipe', replacement: lib('swipe/index.ts') },
+      { find: 'halo-ui-react/activity', replacement: lib('activity/index.ts') },
       { find: /^halo-ui-react$/, replacement: lib('index.ts') },
     ],
   },
