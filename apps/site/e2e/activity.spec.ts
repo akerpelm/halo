@@ -4,6 +4,19 @@ import { glassContrastFailures } from './glass-contrast';
 import { applySettings, openPage } from './site';
 
 const capsule = (page: Page) => page.locator('.halo-activity-capsule');
+
+async function atRest(page: Page) {
+  await page.evaluate(async () => {
+    const box = () => JSON.stringify(document.querySelector('.halo-activity-capsule .halo-activity-glass')?.getBoundingClientRect());
+    let last = box();
+    for (let still = 0; still < 12; ) {
+      await new Promise(requestAnimationFrame);
+      const now = box();
+      still = now === last ? still + 1 : 0;
+      last = now;
+    }
+  });
+}
 const scrollToChapter = (page: Page, index: number) => page.evaluate((i) => window.scrollTo({ top: i * window.innerHeight, behavior: 'instant' }), index);
 
 async function openDemo(page: Page) {
@@ -105,7 +118,7 @@ test('an agent asks for a date and a note, and uses both', async ({ page }) => {
   const section = page.locator('#agents');
   await section.getByRole('button', { name: 'Run it again' }).evaluate((el) => el.closest('.relative')?.scrollIntoView({ block: 'center', behavior: 'instant' }));
   await expect(capsule(page)).toHaveAttribute('data-view', 'attention', { timeout: 12_000 });
-  await page.waitForTimeout(800);
+  await atRest(page);
   await capsule(page).getByRole('button', { name: 'May 19' }).click();
   await expect(section.getByText('You picked May 19')).toBeVisible();
   const field = capsule(page).getByRole('textbox', { name: 'Anything the venue should know?' });
@@ -188,12 +201,14 @@ test('a circle is round, and its size, corners and edge follow the playground', 
     return [Math.round(width), Math.round(height)];
   };
   await expect(capsule(page)).toHaveAttribute('data-view', 'pill');
+  await expect(capsule(page)).toBeInViewport({ ratio: 1 });
   await page.getByRole('group', { name: 'Shape' }).getByText('Circle', { exact: true }).click();
   await page.getByLabel('Height when closed').fill('64');
   await expect.poll(box).toEqual([64, 64]);
   await page.getByLabel('Corners').fill('6');
   await page.getByLabel('Edge', { exact: true }).fill('5');
   await expect(preview.locator('.halo-activity-capsule .halo-activity-track').first()).toHaveCSS('stroke-width', '5px');
+  await atRest(page);
   await capsule(page).getByRole('button').click();
   await expect(preview.locator('.halo-activity-glass')).toHaveCSS('border-top-left-radius', '6px');
   await expect(page.locator('pre').filter({ hasText: "'--halo-activity-size': '64px'" })).toBeVisible();

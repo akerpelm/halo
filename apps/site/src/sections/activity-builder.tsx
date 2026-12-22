@@ -75,7 +75,7 @@ export function ActivityBuilder({ output, onOutput }: { output: BuilderOutputKin
         </Button>
       </form>
       <div className="min-w-0 max-lg:contents lg:flex lg:flex-col lg:gap-5 lg:p-5">
-        <LookStage look={look} world={world} label="Activity preview" className="h-[560px] rounded-2xl max-lg:order-first max-lg:m-3 max-lg:h-[400px]" />
+        <LookStage look={look} world={world} label="Activity preview" className="h-[clamp(360px,calc(100svh-240px),560px)] rounded-2xl max-lg:order-first max-lg:m-3 max-lg:h-[400px]" />
         <BuilderOutput output={output} onOutput={onOutput} code={lookCode(look, world)} prompt={lookPrompt(look, world)} file="app.tsx" />
       </div>
     </div>
