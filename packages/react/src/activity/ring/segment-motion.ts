@@ -14,7 +14,8 @@ export function sectionAt(index: number, count: number): Section {
   return { start: (index * 100) / count + GAP / 2, length: 100 / count - GAP };
 }
 
-const dash = (start: number, length: number) => `0 ${start} ${Math.max(0, length)} 200`;
+/** A section that goes all the way round is drawn solid: a dash that long leaves a visible seam where its ends meet. */
+const dash = (start: number, length: number) => (length >= 100 - PRECISION.restDelta ? 'none' : `0 ${start} ${Math.max(0, length)} 200`);
 
 export function createSegmentMotion(initial: Section, entering: boolean, draw: (track: string, fill: string) => void) {
   const paint = () => draw(dash(start.get(), length.get()), dash(start.get(), (length.get() * fill.get()) / 100));

@@ -5,7 +5,7 @@ import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { ActivityCapsule, type ActivityJob, activity } from '../src/activity';
 import { ALL_POSITIONS, nearestPosition, nextPosition } from '../src/activity/capsule/positions';
 import { latestBatch, nextInLine, summarise, visibleSegments } from '../src/activity/capsule/summary';
-import { sectionAt } from '../src/activity/ring/segment-motion';
+import { createSegmentMotion, sectionAt } from '../src/activity/ring/segment-motion';
 import { activityStore } from '../src/activity/store/activity-store';
 
 beforeAll(() => {
@@ -127,6 +127,18 @@ describe('summary', () => {
     const sections = [0, 1, 2].map((index) => sectionAt(index, 3));
     expect(new Set(sections.map((s) => s.length.toFixed(6))).size).toBe(1);
     expect((sections[0]?.start ?? 0) + (sections[0]?.length ?? 0)).toBeLessThan(sections[1]?.start ?? 0);
+  });
+
+  it('closes the ring for one finished job, and keeps the gaps between several', () => {
+    const finished = (count: number) => {
+      const drawn = { track: '', fill: '' };
+      const motion = createSegmentMotion(sectionAt(0, count), false, (track, fill) => Object.assign(drawn, { track, fill }));
+      motion.fillTo(1, true);
+      return drawn;
+    };
+    expect(finished(1)).toEqual({ track: 'none', fill: 'none' });
+    expect(finished(2).track).not.toBe('none');
+    expect(finished(2).fill).not.toBe('none');
   });
 });
 
