@@ -6,6 +6,8 @@ Activity, Toast, Drawer, Popover and Swipe actions for React, with a frosted-gla
 - npm: `halo-ui-react` (0.1.0, MIT)
 - Repo: https://github.com/akerpelm/halo (public)
 
+Picking up work? `docs/handoff.md` has the current state and next items, and wins over the lists at the end of this file.
+
 Read `DESIGN.md` before any visual change and `PRODUCT.md` for the brief. This file wins over any general conventions on conflict.
 
 ## Layout
@@ -40,10 +42,10 @@ Entry points: `halo-ui-react`, `halo-ui-react/activity`, `halo-ui-react/toast`, 
 ```sh
 pnpm install
 pnpm dev         # builds the library, then runs the site with library source aliased in
-pnpm test        # 142 library tests (vitest)
+pnpm test        # 175 library tests (vitest)
 pnpm typecheck
 pnpm build
-pnpm --filter haloui-site test:e2e   # 184 Playwright checks against a prerendered preview build
+pnpm --filter haloui-site test:e2e   # 190 Playwright checks against a prerendered preview build
 pnpm --filter halo-ui-react size     # after a library build: rewrite sizes.json and the size tables in both READMEs
 pnpm --filter haloui-site og         # regenerate public/og/*.png after changing a route title
 ```
@@ -106,14 +108,20 @@ Bring a library change's behaviour under test: break the code on purpose and con
 - The agent demo is scripted (`lib/agent-job.ts`) and says so on the page. The site has no model or search behind it.
 - Search and the docs and playground chunks load on demand. After a deploy an open tab can ask for a file that is gone: search offers a reload, and pages reload once by themselves (`lib/lazy-surfaces.ts`).
 - Do not deploy it before a release that contains activity: the home page tells people to `npm i halo-ui-react` for it.
-- Before that release: nothing has been tried in Safari, Firefox or on a real phone.
+- Activity's browser tests also pass in Playwright's Firefox and WebKit (2026-12-22). Nothing has been tried in Safari itself or on a real phone.
 - The site opens dark unless someone picked light (owner, 2026-12-22); it does not follow the system setting. The OG cards are dark too.
 - The capsule's look is props (`shape`, `radius`, `coat`, `icons`, `labels`, `classNames`, `renderClosed`) plus the `--halo-activity-*` and `--halo-ring-*` custom properties. Every built-in word lives in `activity/look/labels.ts`: never type one into a view.
 - `shape="circle"` applies only while nobody is needed; a waiting job always gets words.
+- The pitch is "start it, carry on, Halo speaks up", not a progress bar (owner, 2026-12-22). Most work has no percentage: `activity.run()` leads the docs, and the home story shows none.
+- A job without progress shows a travelling light, drawn from the shared frame loop, and its elapsed time after 5 seconds. Reduced motion gets a still, dim edge.
+- `activity.run()` stays pending after a failure, so a retry can still return its result. `retry: false` rejects at once.
+- Requests connect by shape, with no dependency (`activity/requests/`): `job.receive` for fetch, `job.transfer` for axios and XHR, `connectQueryClient` + `mutationActivity` for TanStack Query. `test/requests.test.ts` runs the real libraries against a local server. The same mapping is written in `/docs/requests`, `llms.md` and the agent recipe: change all three together.
+- Chrome leaves a hairline gap where a dashed outline begins and ends, so the light gets square ends while it crosses that point (`isSplit`).
 - A finishing ring aims past the end and stops there (`CLOSE_AIM`), because a spring that settles on 100% creeps through the last few percent.
 - `capsule-glow.tsx` holds a second copy of the ring, so scope selectors in tests to `.halo-activity-capsule`.
 - Halo is for any work still running, and agent work is a big reason to use it, not the only one (owner, 2026-12-22). Keep the hero general. The browser extension and desktop app ideas are off the site.
 - `useChatActivity` reads the AI SDK by shape, so the library has no dependency on it. `ai`, `@ai-sdk/react` and `zod` are dev dependencies: the tests run the real `useChat`. It must never send an answer nobody gave: `ask()` also resolves false when a job goes away.
+- `ask()` favours the confirm button by default. When the options are equal, or the answer approves something an agent will do, use `emphasis: 'none'` so the design does not push people to one answer; `useChatActivity` does this by default.
 - "Where this could go" on the home page lists ideas that do not exist. Keep it labelled that way and without dates.
 - Software-rendered Chromium (the Playwright default) draws a sharp ghost of the page near the edges of blurred glass. GPU rendering does not. Do not chase it.
 
