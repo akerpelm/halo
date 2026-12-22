@@ -21,6 +21,8 @@ export type ActivityRecord = {
   detail?: string;
   /** From 0 to 1, or undefined while the amount of work is unknown. */
   progress?: number;
+  /** Set while the job waits for someone, and higher for each new wait, so the oldest is dealt with first. */
+  attention?: number;
   question?: ActivityQuestion;
   retry?: ActivityButton;
   action?: ActivityButton;
@@ -34,6 +36,7 @@ const EMPTY: readonly ActivityRecord[] = [];
 
 let counter = 0;
 let batch = 0;
+let attention = 0;
 let jobs: readonly ActivityRecord[] = EMPTY;
 const listeners = new Set<Listener>();
 
@@ -57,6 +60,7 @@ export const activityStore = {
   },
   getSnapshot: () => jobs,
   getServerSnapshot: () => EMPTY,
+  nextAttention: () => (attention += 1),
   get: (id: number) => jobs.find((job) => job.id === id),
 
   add(job: NewActivity) {
@@ -73,13 +77,13 @@ export const activityStore = {
 
   answer(id: number, answer: boolean) {
     activityStore.get(id)?.question?.resolve(answer);
-    activityStore.patch(id, { status: 'running', question: undefined });
+    activityStore.patch(id, { status: 'running', attention: undefined, question: undefined });
   },
 
   retry(id: number) {
     const job = activityStore.get(id);
     if (!job?.retry) return;
-    activityStore.patch(id, { status: 'running', title: job.runningTitle, detail: undefined, retry: undefined });
+    activityStore.patch(id, { status: 'running', title: job.runningTitle, detail: undefined, attention: undefined, retry: undefined });
     job.retry.onClick();
   },
 

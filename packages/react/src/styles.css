@@ -1248,7 +1248,7 @@ dialog.halo-drawer::backdrop {
   position: relative;
   max-width: 100%;
   pointer-events: auto;
-  animation: halo-activity-in 420ms var(--halo-spring-ease) both;
+  animation: halo-activity-in 420ms var(--halo-spring-ease) backwards;
 }
 .halo-activity[data-y='bottom'] .halo-activity-capsule {
   --halo-activity-from: 16px;
@@ -1332,7 +1332,7 @@ dialog.halo-drawer::backdrop {
   align-items: center;
   gap: 10px;
   max-width: 100%;
-  min-height: 52px;
+  min-height: 46px;
   padding: 0 calc(var(--halo-pad-x) + 6px);
   border: 0;
   border-radius: 29px;
@@ -1343,37 +1343,36 @@ dialog.halo-drawer::backdrop {
   cursor: pointer;
 }
 .halo-activity[data-density='compact'] .halo-activity-pill {
-  min-height: 44px;
+  min-height: 40px;
 }
-.halo-activity-pill[data-detailed] {
-  width: 316px;
-  min-height: 58px;
-}
-.halo-activity-summary {
-  display: grid;
-  flex: 1;
-  grid-template-columns: minmax(0, 1fr) auto;
-  gap: 1px 12px;
-  min-width: 0;
-  line-height: 1.35;
-  text-align: start;
-}
-.halo-activity-summary > :is(.halo-activity-title, .halo-activity-detail) {
+.halo-activity-pill .halo-activity-title {
+  max-width: 260px;
   overflow: hidden;
   text-overflow: ellipsis;
 }
-.halo-activity-summary > .halo-activity-detail {
-  grid-column: 1 / -1;
-  margin: 0;
-  overflow-wrap: normal;
+.halo-activity-cue {
+  flex: none;
+  margin-right: -10px;
+  padding: 6px 13px;
+  border-radius: 999px;
+  background: var(--halo-control);
+  color: var(--halo-control-fg);
+  font-size: 13px;
+  font-weight: 560;
 }
 .halo-activity-source {
   display: flex;
+  flex: 1;
   align-items: center;
   gap: 8px;
-  margin: 0 0 8px;
+  min-width: 0;
   color: var(--halo-fg-muted);
   font-size: 0.93em;
+}
+.halo-activity-source > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 .halo-activity-pill:focus-visible,
 .halo-activity-panel:focus-visible {
@@ -1514,6 +1513,7 @@ dialog.halo-drawer::backdrop {
   outline-offset: 2px;
 }
 @media (pointer: coarse) {
+  .halo-activity .halo-activity-pill,
   .halo-activity-button,
   .halo-activity-quiet {
     min-height: 44px;

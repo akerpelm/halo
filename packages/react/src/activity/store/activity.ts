@@ -43,7 +43,7 @@ export type ActivityJob = {
   dismiss: () => void;
 };
 
-const settled = { question: undefined, retry: undefined, action: undefined, onCancel: undefined } as const;
+const settled = { attention: undefined, question: undefined, retry: undefined, action: undefined, onCancel: undefined } as const;
 
 function start(title: string, options: ActivityOptions = {}): ActivityJob {
   const { onCancel } = options;
@@ -55,7 +55,7 @@ function start(title: string, options: ActivityOptions = {}): ActivityJob {
   };
 
   const resume = (job: ActivityRecord): Partial<ActivityRecord> =>
-    job.status === 'failed' ? { status: 'running', title: job.runningTitle, detail: undefined, retry: undefined, onCancel } : {};
+    job.status === 'failed' ? { status: 'running', title: job.runningTitle, detail: undefined, attention: undefined, retry: undefined, onCancel } : {};
 
   return {
     update: (next, { detail } = {}) => whileOpen((job) => ({ ...resume(job), title: next, runningTitle: next, detail })),
@@ -65,10 +65,10 @@ function start(title: string, options: ActivityOptions = {}): ActivityJob {
       new Promise((resolve) => {
         const job = activityStore.get(id);
         if (!job || job.status === 'done') return resolve(false);
-        activityStore.patch(id, { ...resume(job), status: 'asking', question: { text, detail, confirm, deny, resolve } });
+        activityStore.patch(id, { ...resume(job), status: 'asking', attention: activityStore.nextAttention(), question: { text, detail, confirm, deny, resolve } });
       }),
     fail: (next, { detail, retry, retryLabel = 'Try again' } = {}) =>
-      whileOpen(() => ({ ...settled, status: 'failed', title: next, detail, retry: retry && { label: retryLabel, onClick: retry } })),
+      whileOpen(() => ({ ...settled, status: 'failed', attention: activityStore.nextAttention(), title: next, detail, retry: retry && { label: retryLabel, onClick: retry } })),
     done: (next, { detail, action } = {}) => whileOpen(() => ({ ...settled, status: 'done', title: next, detail, action })),
     dismiss: () => activityStore.remove(id),
   };

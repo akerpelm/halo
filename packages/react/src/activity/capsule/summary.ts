@@ -4,7 +4,7 @@ export const MAX_SEGMENTS = 5;
 
 const URGENCY: Record<ActivityStatus, number> = { asking: 0, failed: 1, running: 2, done: 3 };
 
-export type Summary = { status: ActivityStatus; text: string; note?: string; detail?: string };
+export type Summary = { status: ActivityStatus; text: string; note?: string; action?: string };
 
 export const percent = (progress: number) => `${Math.floor(progress * 100)}%`;
 
@@ -20,23 +20,29 @@ export function visibleSegments(batch: readonly ActivityRecord[]) {
   return batch.filter((job) => kept.has(job));
 }
 
-export function summarise(batch: readonly ActivityRecord[]): Summary {
-  const titles = (status: ActivityStatus) => batch.filter((job) => job.status === status).map((job) => job.title);
-  const running = titles('running').length;
-  const alsoRunning = running > 0 ? `${running} running` : undefined;
+/** The job that has waited longest for someone, leaving out waits up to `setAside`. */
+export function nextInLine(jobs: readonly ActivityRecord[], setAside = 0) {
+  const waiting = jobs.filter((job) => (job.attention ?? 0) > setAside);
+  return waiting.sort((a, b) => (a.attention ?? 0) - (b.attention ?? 0))[0];
+}
 
-  const asking = batch.find((job) => job.question);
-  if (asking?.question) return { status: 'asking', text: asking.question.text, note: alsoRunning, detail: asking.title };
+export function summarise(jobs: readonly ActivityRecord[]): Summary {
+  const waiting = nextInLine(jobs);
+  if (waiting) {
+    const count = jobs.filter((job) => job.attention).length;
+    if (count > 1) return { status: waiting.status, text: `${count} need you`, action: 'Review' };
+    if (waiting.question) return { status: 'asking', text: waiting.question.text, action: 'Answer' };
+    return { status: 'failed', text: waiting.title, action: 'Review' };
+  }
 
-  const failed = batch.find((job) => job.status === 'failed');
-  if (failed) return { status: 'failed', text: failed.title, note: alsoRunning, detail: failed.detail };
-
+  const batch = latestBatch(jobs);
   const [only] = batch;
   if (only && batch.length === 1) {
     const note = only.status === 'running' && only.progress !== undefined ? percent(only.progress) : undefined;
-    return { status: only.status, text: only.title, note, detail: only.detail };
+    return { status: only.status, text: only.title, note };
   }
 
-  if (running === 0) return { status: 'done', text: `All ${batch.length} finished`, detail: titles('done').join(', ') };
-  return { status: 'running', text: `${running} running`, note: `${batch.length - running} of ${batch.length} finished`, detail: titles('running').join(', ') };
+  const running = batch.filter((job) => job.status === 'running').length;
+  if (running === 0) return { status: 'done', text: `All ${batch.length} finished` };
+  return { status: 'running', text: `${running} running`, note: `${batch.length - running} of ${batch.length} finished` };
 }

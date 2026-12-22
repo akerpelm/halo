@@ -56,7 +56,7 @@ Each guide lists what doesn't carry over, and has a prompt you can hand to a cod
 | `halo-ui-react/drawer` | 5.9 kB (includes springs) |
 | `halo-ui-react/popover` | 4.7 kB (includes springs) |
 | `halo-ui-react/swipe` | 5.7 kB (includes springs) |
-| `halo-ui-react/activity` | 6.2 kB (includes springs) |
+| `halo-ui-react/activity` | 6.4 kB (includes springs) |
 | `halo-ui-react/spring` | 1.9 kB |
 | `styles.css` | 6.8 kB |
 

@@ -3,7 +3,7 @@ import { type ActivityRecord, activityStore } from '../store/activity-store';
 import { Question } from './question';
 import { StatusIcon } from './status-icon';
 
-function RowButtons({ job }: { job: ActivityRecord }) {
+export function RowButtons({ job }: { job: ActivityRecord }) {
   const { id, status, retry, action, onCancel } = job;
   const cancellable = status === 'running' && onCancel;
   if (!retry && !action && !cancellable && status !== 'failed') return null;

@@ -3,7 +3,7 @@ import { StrictMode } from 'react';
 import { renderToString } from 'react-dom/server';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { ActivityCapsule, type ActivityJob, activity } from '../src/activity';
-import { latestBatch, summarise, visibleSegments } from '../src/activity/capsule/summary';
+import { latestBatch, nextInLine, summarise, visibleSegments } from '../src/activity/capsule/summary';
 import { sectionAt } from '../src/activity/ring/segment-motion';
 import { activityStore } from '../src/activity/store/activity-store';
 
@@ -91,20 +91,28 @@ describe('activity()', () => {
 });
 
 describe('summary', () => {
-  it('puts a question ahead of a failure, and a failure ahead of running work', () => {
+  it('says what one waiting job needs, and how many are waiting when there are more', () => {
     const [a, b] = [activity('a'), activity('b')];
-    activity('c');
-    a.fail('a stopped', { detail: 'Row 2 is empty' });
-    expect(summarise(jobs())).toEqual({ status: 'failed', text: 'a stopped', note: '2 running', detail: 'Row 2 is empty' });
     void b.ask('Continue?');
-    expect(summarise(jobs())).toEqual({ status: 'asking', text: 'Continue?', note: '1 running', detail: 'b' });
+    expect(summarise(jobs())).toEqual({ status: 'asking', text: 'Continue?', action: 'Answer' });
+    a.fail('a stopped');
+    expect(summarise(jobs())).toEqual({ status: 'asking', text: '2 need you', action: 'Review' });
+    b.done('b done');
+    expect(summarise(jobs())).toEqual({ status: 'failed', text: 'a stopped', action: 'Review' });
   });
 
-  it('names the running jobs and counts finished ones instead of averaging progress', () => {
+  it('keeps the job that has waited longest in front when another starts waiting', () => {
+    const [a, b] = [activity('a'), activity('b')];
+    b.fail('b stopped');
+    a.fail('a stopped');
+    expect(nextInLine(jobs())?.title).toBe('b stopped');
+  });
+
+  it('counts finished jobs instead of averaging progress', () => {
     activity('a').progress(0.9);
     activity('b');
     activity('c').done('c done');
-    expect(summarise(jobs())).toEqual({ status: 'running', text: '2 running', note: '1 of 3 finished', detail: 'a, b' });
+    expect(summarise(jobs())).toEqual({ status: 'running', text: '2 running', note: '1 of 3 finished' });
   });
 
   it('shows five sections at most, keeping the ones that need attention and their order', () => {
@@ -162,7 +170,7 @@ describe('<ActivityCapsule />', () => {
     fireEvent.keyDown(screen.getByRole('button', { name: 'Yes' }), { key: 'Escape' });
     expect(screen.queryByRole('button', { name: 'Yes' })).toBeNull();
     expect(jobs()[0]?.status).toBe('asking');
-    fireEvent.click(screen.getByRole('button', { name: /Send\?/ }));
+    fireEvent.click(screen.getByRole('button', { name: 'Send? Answer' }));
     expect(screen.getByRole('button', { name: 'Yes' })).toBeTruthy();
     expect(answered).not.toHaveBeenCalled();
   });
@@ -178,9 +186,14 @@ describe('<ActivityCapsule />', () => {
     origin.focus();
     const job = start('Importing');
     act(() => job.fail('Import stopped', { retry: () => undefined }));
-    const pill = screen.getByRole('button', { name: /Import stopped/ });
-    pill.focus();
-    fireEvent.click(pill);
+    const later = screen.getByRole('button', { name: 'Later' });
+    later.focus();
+    fireEvent.click(later);
+    const pill = screen.getByRole('button', { name: 'Import stopped Review' });
+    expect(document.activeElement).toBe(pill);
+    act(() => job.update('Importing'));
+    fireEvent.click(screen.getByRole('button', { name: 'Importing' }));
+    act(() => job.fail('Import stopped', { retry: () => undefined }));
     const list = screen.getByRole('group', { name: 'Activity' });
     expect(document.activeElement).toBe(list);
 
@@ -196,13 +209,26 @@ describe('<ActivityCapsule />', () => {
     expect(document.activeElement).toBe(origin);
   });
 
-  it('shows a job\'s latest detail under its title, and names the job that asks', () => {
+  it('opens by itself when a job fails, with the buttons that settle it', () => {
+    const retry = vi.fn();
     render(<ActivityCapsule />);
-    const job = start('Exporting');
-    act(() => job.progress(0.5, '515 of 1,030 rows'));
-    expect(screen.getByRole('button', { name: /Exporting.*50%.*515 of 1,030 rows/ })).toBeTruthy();
-    act(() => void job.ask('Replace the old file?'));
-    expect(screen.getByRole('group', { name: 'Replace the old file?' }).textContent).toContain('Exporting');
+    const job = start('Importing');
+    act(() => job.fail('Import stopped', { detail: 'Row 214 has no email', retry, retryLabel: 'Skip row 214' }));
+    expect(screen.getByRole('group', { name: 'Import stopped' }).textContent).toContain('Row 214 has no email');
+    fireEvent.click(screen.getByRole('button', { name: 'Skip row 214' }));
+    expect(retry).toHaveBeenCalledOnce();
+    expect(screen.getByRole('button', { name: 'Importing' })).toBeTruthy();
+  });
+
+  it('shrinks a set-aside failure to a capsule that says to review it, and opens again for a new one', () => {
+    render(<ActivityCapsule />);
+    const job = start('Importing');
+    act(() => job.fail('Import stopped'));
+    fireEvent.click(screen.getByRole('button', { name: 'Later' }));
+    expect(screen.getByRole('button', { name: 'Import stopped Review' })).toBeTruthy();
+    const other = start('Exporting');
+    act(() => other.fail('Export stopped'));
+    expect(screen.getByRole('group', { name: 'Export stopped' })).toBeTruthy();
   });
 
   it('cancels a job from the list', () => {

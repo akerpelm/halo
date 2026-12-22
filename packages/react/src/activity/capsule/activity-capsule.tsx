@@ -4,8 +4,9 @@ import { useLiveAnnouncer } from '../../toast/toaster/use-live-announcer';
 import { hotkeyLabel } from '../../toast/toaster/use-toaster-hotkey';
 import type { HaloDensity, HaloTheme, HaloWorldName } from '../../utils/appearance';
 import { cx } from '../../utils/cx';
-import { type ActivityQuestion, activityStore } from '../store/activity-store';
+import { activityStore } from '../store/activity-store';
 import { Capsule } from './capsule';
+import { nextInLine } from './summary';
 import { useActivityAnnouncements } from './use-activity-announcements';
 import { useActivityFocus } from './use-activity-focus';
 
@@ -47,7 +48,7 @@ export function ActivityCapsule({
   const rootRef = useRef<HTMLElement>(null);
   const panelRef = useRef<HTMLElement>(null);
   const [wantsOpen, setWantsOpen] = useState(false);
-  const [postponed, setPostponed] = useState<ActivityQuestion>();
+  const [setAside, setSetAside] = useState(0);
   const { politeRef, assertiveRef, announce } = useLiveAnnouncer();
   const { remember, onFocus } = useActivityFocus(rootRef, panelRef, hotkey);
 
@@ -64,11 +65,19 @@ export function ActivityCapsule({
   useActivityAnnouncements(jobs, announce);
 
   const open = wantsOpen && jobs.length > 0;
-  const asking = jobs.find((job) => job.question && job.question !== postponed);
+  const waiting = nextInLine(jobs, setAside);
 
   const setOpen = (next: boolean) => {
     remember();
     setWantsOpen(next);
+  };
+  const later = () => {
+    remember();
+    setSetAside(Math.max(0, ...jobs.map((job) => job.attention ?? 0)));
+  };
+  const resume = () => {
+    remember();
+    setSetAside(0);
   };
 
   return (
@@ -84,9 +93,9 @@ export function ActivityCapsule({
       style={{ '--halo-offset': `${offset}px`, ...style } as CSSProperties}
       onFocus={onFocus}
       onKeyDown={(event) => {
-        if (event.key !== 'Escape' || (!open && !asking)) return;
+        if (event.key !== 'Escape' || (!open && !waiting)) return;
         event.stopPropagation();
-        if (!open) setPostponed(asking?.question);
+        if (waiting) later();
         setOpen(false);
       }}
     >
@@ -96,8 +105,10 @@ export function ActivityCapsule({
         <Capsule
           jobs={jobs}
           open={open}
-          asking={asking}
+          waiting={waiting}
           onOpenChange={setOpen}
+          onSetAside={later}
+          onResume={resume}
           panelRef={panelRef}
           spring={spring}
           anchor={position === 'top-center' ? 'top' : 'bottom'}
