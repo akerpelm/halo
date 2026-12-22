@@ -40,10 +40,10 @@ Entry points: `halo-ui-react`, `halo-ui-react/activity`, `halo-ui-react/toast`, 
 ```sh
 pnpm install
 pnpm dev         # builds the library, then runs the site with library source aliased in
-pnpm test        # 123 library tests (vitest)
+pnpm test        # 124 library tests (vitest)
 pnpm typecheck
 pnpm build
-pnpm --filter haloui-site test:e2e   # 172 Playwright checks against a prerendered preview build
+pnpm --filter haloui-site test:e2e   # 173 Playwright checks against a prerendered preview build
 pnpm --filter halo-ui-react size     # after a library build: rewrite sizes.json and the size tables in both READMEs
 pnpm --filter haloui-site og         # regenerate public/og/*.png after changing a route title
 ```

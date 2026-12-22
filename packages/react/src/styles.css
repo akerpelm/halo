@@ -1368,6 +1368,7 @@ dialog.halo-drawer::backdrop {
 
 .halo-activity-content {
   position: relative;
+  transform-origin: 0 0;
 }
 .halo-activity-pill {
   display: flex;

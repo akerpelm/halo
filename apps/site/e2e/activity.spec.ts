@@ -47,6 +47,34 @@ test('the ring follows the glass exactly, small and open', async ({ page }) => {
   }
 });
 
+test('the content never shows outside the glass while the capsule opens', async ({ page }) => {
+  const jobs = await openDemo(page);
+  await jobs.getByRole('button', { name: 'Export Q4' }).click();
+  await page.waitForTimeout(600);
+  const { frames, spill, clip } = await capsule(page).evaluate(async (el) => {
+    const glass = el.querySelector('.halo-activity-glass');
+    const content = el.querySelector<HTMLElement>('.halo-activity-content');
+    const pill = el.querySelector<HTMLElement>('.halo-activity-pill');
+    if (!glass || !content || !pill) throw new Error('capsule not rendered');
+    pill.click();
+    let frames = 0;
+    let spill = 0;
+    const start = performance.now();
+    while (performance.now() - start < 1500) {
+      await new Promise(requestAnimationFrame);
+      const [outer, inner, style] = [glass.getBoundingClientRect(), content.getBoundingClientRect(), getComputedStyle(content)];
+      if (Number(style.opacity) === 0 || style.clipPath === 'none') continue;
+      frames += 1;
+      const bottom = Number(style.clipPath.match(/inset\(0px 0px ([\d.]+)px/)?.[1] ?? 0) * (inner.width / content.offsetWidth);
+      spill = Math.max(spill, outer.left - inner.left, inner.right - outer.right, outer.top - inner.top, inner.bottom - bottom - outer.bottom);
+    }
+    return { frames, spill, clip: getComputedStyle(content).clipPath };
+  });
+  expect(frames).toBeGreaterThan(0);
+  expect(spill).toBeLessThan(1);
+  expect(clip).toBe('none');
+});
+
 test('dragging shows the spot, lands there and does not open the list', async ({ page }) => {
   const jobs = await openDemo(page);
   await jobs.getByRole('button', { name: 'Export Q4' }).click();

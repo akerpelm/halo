@@ -17,7 +17,8 @@ type Parts = {
 
 /**
  * The capsule takes its next size in layout at once. The glass is scaled back to the size it had and springs to
- * its new one, with its corners corrected for the scale; the ring is redrawn at the size the glass appears to be.
+ * its new one, with its corners corrected for the scale; the ring is redrawn at the size the glass appears to be. The
+ * content grows with the glass, and what does not fit yet is clipped.
  */
 export function useCapsuleMorph({ capsuleRef, glassRef, contentRef, ringRef }: Parts, spring: SpringInput, reducedMotion: boolean, position: ActivityPosition) {
   const config = useMemo(() => resolveSpring(spring), [spring]);
@@ -38,8 +39,15 @@ export function useCapsuleMorph({ capsuleRef, glassRef, contentRef, ringRef }: P
       glass.style.transform = sx === 1 && sy === 1 ? '' : `scale(${sx}, ${sy})`;
       glass.style.borderRadius = `${radius / sx}px / ${radius / sy}px`;
       content.style.opacity = String(clamp((Math.min(sx, sy) - REVEAL_FROM) / REVEAL_SPAN, 0, 1));
-      ring.style.setProperty('--halo-ring-x', `${(layout.width - w) * along}px`);
-      ring.style.setProperty('--halo-ring-y', `${y === 'bottom' ? layout.height - h : 0}px`);
+      const left = (layout.width - w) * along;
+      const top = y === 'bottom' ? layout.height - h : 0;
+      const fit = Math.min(1, sx);
+      const hidden = Math.max(0, layout.height - h / fit);
+      const growing = sx < 1 || sy < 1;
+      content.style.transform = growing ? `translate(${Math.max(0, left)}px, ${Math.max(0, top)}px) scale(${fit})` : '';
+      content.style.clipPath = growing ? `inset(0 0 ${hidden}px 0 round ${radius / fit}px)` : '';
+      ring.style.setProperty('--halo-ring-x', `${left}px`);
+      ring.style.setProperty('--halo-ring-y', `${top}px`);
       ring.style.setProperty('--halo-ring-w', `${w}px`);
       ring.style.setProperty('--halo-ring-h', `${h}px`);
       ring.style.setProperty('--halo-ring-r', `${radius}px`);
