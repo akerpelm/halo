@@ -9,7 +9,7 @@ type ClosedProps = { summary: ActivitySummary; circle: boolean; render?: (summar
 /** What the closed capsule shows. A circle keeps its words for screen readers, and shows a number or an icon. */
 export function Closed({ summary, circle, render }: ClosedProps) {
   const { classNames } = useLook();
-  const { status, text, note, action, progress, running } = summary;
+  const { status, text, note, elapsed, action, progress, running } = summary;
   if (render) return <>{render(summary)}</>;
   if (circle) {
     const figure = progress !== undefined ? Math.floor(progress * 100) : running > 1 ? running : undefined;
@@ -25,7 +25,12 @@ export function Closed({ summary, circle, render }: ClosedProps) {
   return (
     <>
       <StatusIcon status={status} />
-      <span className={cx('halo-activity-title', classNames.title)}>{text}</span> {note && <span className="halo-activity-note">{note}</span>}{' '}
+      <span className={cx('halo-activity-title', classNames.title)}>{text}</span> {note && <span className="halo-activity-note">{note}</span>}
+      {elapsed && !action && (
+        <span className="halo-activity-note" aria-hidden>
+          {elapsed}
+        </span>
+      )}{' '}
       {action && <span className="halo-activity-cue">{action}</span>}
     </>
   );

@@ -8,6 +8,7 @@ import type { ActivityRecord } from '../store/activity-store';
 import { Attention } from '../views/attention';
 import { List } from '../views/list';
 import { Closed } from '../views/closed';
+import { useElapsed } from '../views/use-elapsed';
 import { type ActivityPosition, nextPosition } from './positions';
 import { type ActivitySummary, latestBatch, summarise, visibleSegments } from './summary';
 import { Spot } from './spot';
@@ -61,7 +62,8 @@ export function Capsule({
   const { movable, target, moveTo, handlers } = useCapsuleMove({ areaRef, capsuleRef, position, positions, onPositionChange, spring, reducedMotion });
 
   const batch = latestBatch(jobs);
-  const summary = summarise(jobs, labels);
+  const elapsed = useElapsed(batch.length === 1 ? batch[0] : undefined);
+  const summary = { ...summarise(jobs, labels), elapsed };
   const closed = shape === 'circle' && !summary.action ? 'circle' : 'pill';
   const view = open ? 'list' : waiting ? 'attention' : closed;
   const isClosed = view === closed;

@@ -1374,15 +1374,6 @@ dialog.halo-drawer::backdrop {
 .halo-activity-segment[data-status='done'] .halo-activity-fill {
   stroke: var(--halo-success);
 }
-.halo-activity-segment[data-indeterminate] .halo-activity-fill {
-  animation: halo-activity-pulse 1.8s ease-in-out infinite alternate;
-}
-@keyframes halo-activity-pulse {
-  from {
-    opacity: 0.25;
-  }
-}
-
 .halo-activity-content {
   position: relative;
   transform-origin: 0 0;
@@ -1528,6 +1519,9 @@ dialog.halo-drawer::backdrop {
   align-items: flex-start;
   justify-content: space-between;
   gap: 12px;
+}
+.halo-activity-row-head > .halo-activity-note {
+  margin-left: auto;
 }
 .halo-activity-bar {
   height: 3px;
@@ -1693,7 +1687,6 @@ dialog.halo-drawer::backdrop {
     animation: none;
   }
   .halo-activity-segment[data-indeterminate] .halo-activity-fill {
-    animation: none;
     opacity: 0.45;
   }
   .halo-activity-bar > div,

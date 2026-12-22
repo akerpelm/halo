@@ -6,7 +6,7 @@ import { ActivityCapsule, type ActivityJob, activity } from '../src/activity';
 import { ALL_POSITIONS, nearestPosition, nextPosition } from '../src/activity/capsule/positions';
 import { latestBatch, nextInLine, summarise, visibleSegments } from '../src/activity/capsule/summary';
 import { defaultLabels } from '../src/activity/look/labels';
-import { createSegmentMotion, sectionAt } from '../src/activity/ring/segment-motion';
+import { createSegmentMotion, isSplit, lightAt, sectionAt } from '../src/activity/ring/segment-motion';
 import { activityStore } from '../src/activity/store/activity-store';
 
 beforeAll(() => {
@@ -37,13 +37,24 @@ const start = (title: string, options?: Parameters<typeof activity>[1]) => {
 describe('activity()', () => {
   it('clamps progress and ignores it once the job is done', () => {
     const job = activity('Export');
+    job.progress(-1);
+    expect(jobs()[0]?.progress).toBe(0);
     job.progress(4);
     expect(jobs()[0]?.progress).toBe(1);
-    job.progress(Number.NaN);
-    expect(jobs()[0]?.progress).toBe(0);
     job.done('Ready');
     job.progress(0.2);
-    expect(jobs()[0]).toMatchObject({ status: 'done', title: 'Ready', progress: 0 });
+    expect(jobs()[0]).toMatchObject({ status: 'done', title: 'Ready', progress: 1 });
+  });
+
+  it.each([
+    ['undefined', undefined],
+    ['a missing total', 512 / Number(undefined)],
+    ['a total of zero', 512 / 0],
+  ])('goes back to an unknown amount for %s, keeping the detail', (_, value) => {
+    const job = activity('Upload');
+    job.progress(0.5);
+    job.progress(value, 'Waiting for the server');
+    expect(jobs()[0]).toMatchObject({ status: 'running', progress: undefined, detail: 'Waiting for the server' });
   });
 
   it('keeps a question open while other progress arrives', () => {
@@ -140,6 +151,175 @@ describe('summary', () => {
     expect(finished(1)).toEqual({ track: 'none', fill: 'none' });
     expect(finished(2).track).not.toBe('none');
     expect(finished(2).fill).not.toBe('none');
+  });
+
+  it('sends a light round the whole edge, or across one section only', () => {
+    const lit = (dashes: string) => {
+      const [first = 0, gap = 0, second = 0] = dashes.split(' ').map(Number);
+      return { from: first > 0 ? 0 : gap, to: first + gap + second, amount: first + second };
+    };
+    const laps = Array.from({ length: 40 }, (_, i) => i / 40);
+    for (const lap of laps) expect(lit(lightAt(0, 100, lap)).amount).toBeCloseTo(28);
+    expect(laps.filter((lap) => isSplit(lightAt(0, 100, lap)))).toEqual(laps.filter((lap) => lap > 0.72));
+    const { start: from, length } = sectionAt(1, 3);
+    for (const lap of laps) {
+      const light = lit(lightAt(from, length, lap));
+      expect(light.from).toBeGreaterThanOrEqual(from);
+      expect(light.to).toBeLessThanOrEqual(from + length + 0.001);
+      expect(light.amount).toBeLessThanOrEqual(length * 0.28 + 0.001);
+    }
+  });
+
+  it('keeps the light moving until there is an amount to show', async () => {
+    const fills = new Set<string>();
+    const motion = createSegmentMotion(sectionAt(0, 1), false, (_, fill) => fills.add(fill));
+    motion.travel();
+    await vi.waitFor(() => expect(fills.size).toBeGreaterThan(3));
+    motion.fillTo(0.5, true);
+    expect([...fills].at(-1)).toBe('0 0 50 200');
+    fills.clear();
+    await new Promise((resolve) => setTimeout(resolve, 80));
+    expect(fills.size).toBe(0);
+  });
+});
+
+describe('activity.run()', () => {
+  const flush = () => act(async () => { await Promise.resolve(); });
+  const failing = (times: number) => {
+    let left = times;
+    return vi.fn(async () => {
+      if (left-- > 0) throw new Error('offline');
+      return 42;
+    });
+  };
+
+  it('finishes with the result and says so in your words', async () => {
+    const onClick = vi.fn();
+    await expect(activity.run('Export', async () => 42, { done: (rows) => ({ title: `${rows} rows`, action: { label: 'Open', onClick } }) })).resolves.toBe(42);
+    expect(jobs()[0]).toMatchObject({ status: 'done', title: '42 rows', action: { label: 'Open' } });
+  });
+
+  it('keeps waiting through a failure, and resolves with the result of the next try', async () => {
+    render(<ActivityCapsule />);
+    const work = failing(1);
+    const settled = vi.fn();
+    let result: Promise<number> | undefined;
+    act(() => {
+      result = activity.run('Export', work, { done: 'Ready', failed: (error) => ({ title: 'Export stopped', detail: String(error) }) });
+    });
+    void result?.then(settled, settled);
+    await flush();
+    expect(screen.getByRole('group', { name: 'Export stopped' }).textContent).toContain('offline');
+    expect(settled).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole('button', { name: 'Try again' }));
+    await flush();
+    expect(settled).toHaveBeenCalledExactlyOnceWith(42);
+    expect(work).toHaveBeenCalledTimes(2);
+    expect(jobs()[0]).toMatchObject({ status: 'done', title: 'Ready' });
+  });
+
+  it('rejects with the error when the failure is dismissed', async () => {
+    render(<ActivityCapsule />);
+    let result: Promise<number> | undefined;
+    act(() => {
+      result = activity.run('Export', failing(1), { done: 'Ready' });
+    });
+    await flush();
+    fireEvent.click(screen.getByRole('button', { name: 'Dismiss' }));
+    await expect(result).rejects.toThrow('offline');
+  });
+
+  it('rejects at once and offers no retry when work must not run twice', async () => {
+    const work = failing(1);
+    await expect(activity.run('Payment', work, { done: 'Paid', failed: 'Payment stopped', retry: false })).rejects.toThrow('offline');
+    expect(jobs()[0]).toMatchObject({ status: 'failed', title: 'Payment stopped', retry: undefined });
+  });
+
+  it('can be cancelled from the list, also after a retry, and then ignores a late result', async () => {
+    render(<ActivityCapsule />);
+    let finish: ((value: number) => void) | undefined;
+    let seen: AbortSignal | undefined;
+    let tries = 0;
+    let result: Promise<number> | undefined;
+    act(() => {
+      result = activity.run(
+        'Export',
+        (_, signal) => {
+          seen = signal;
+          tries += 1;
+          return tries === 1 ? Promise.reject(new Error('offline')) : new Promise((resolve) => (finish = resolve));
+        },
+        { done: 'Ready' },
+      );
+    });
+    await flush();
+    fireEvent.click(screen.getByRole('button', { name: 'Try again' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Export' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Cancel: Export' }));
+    expect(seen?.aborted).toBe(true);
+    await expect(result).rejects.toMatchObject({ name: 'AbortError' });
+    finish?.(42);
+    await flush();
+    expect(jobs()).toHaveLength(0);
+  });
+
+  it('stops when your signal aborts, and leaves a finished job alone', async () => {
+    const stop = new AbortController();
+    const running = activity.run('Export', () => new Promise(() => undefined), { done: 'Ready', signal: stop.signal });
+    await activity.run('Import', async () => 1, { done: 'Imported', signal: stop.signal });
+    stop.abort();
+    await expect(running).rejects.toMatchObject({ name: 'AbortError' });
+    expect(jobs().map((job) => job.title)).toEqual(['Imported']);
+    const work = vi.fn(async () => 1);
+    await expect(activity.run('Late', work, { done: 'Ready', signal: stop.signal })).rejects.toMatchObject({ name: 'AbortError' });
+    expect(work).not.toHaveBeenCalled();
+  });
+
+  it('turns an error thrown before any waiting into a failed job', async () => {
+    const work = () => {
+      throw new Error('no file');
+    };
+    await expect(activity.run('Upload', work, { done: 'Uploaded', retry: false })).rejects.toThrow('no file');
+    expect(jobs()[0]?.status).toBe('failed');
+  });
+});
+
+describe('time passing', () => {
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+  const pass = (seconds: number) => act(() => vi.advanceTimersByTime(seconds * 1000));
+  const shown = () => document.querySelector('.halo-activity-pill')?.textContent?.replace(/\s+/g, ' ').trim();
+
+  it('shows after a few seconds, only while there is no percentage', () => {
+    vi.useFakeTimers();
+    render(<ActivityCapsule />);
+    const job = start('Syncing');
+    pass(3);
+    expect(shown()).toBe('Syncing');
+    pass(9);
+    expect(shown()).toBe('Syncing 12s');
+    expect(screen.getByRole('button', { name: 'Syncing' })).toBeTruthy();
+    pass(120);
+    expect(shown()).toBe('Syncing 2m');
+    act(() => job.progress(0.5));
+    expect(shown()).toBe('Syncing 50%');
+  });
+
+  it('starts again after an answer, so waiting for a person is not counted', () => {
+    vi.useFakeTimers();
+    render(<ActivityCapsule />);
+    const job = start('Syncing');
+    act(() => void job.ask('Go on?'));
+    pass(60);
+    fireEvent.click(screen.getByRole('button', { name: 'Yes' }));
+    expect(shown()).toBe('Syncing');
+    pass(8);
+    expect(shown()).toBe('Syncing 8s');
+  });
+
+  it('says hours when it takes hours', () => {
+    expect([59, 60, 3599, 3600, 7500].map(defaultLabels.elapsed)).toEqual(['59s', '1m', '59m', '1h 0m', '2h 5m']);
   });
 });
 

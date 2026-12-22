@@ -160,10 +160,13 @@
   },
   "devDependencies": {
     "@ai-sdk/react": "4.0.214",
+    "@tanstack/react-query": "5.108.9",
     "@testing-library/react": "16.3.3",
+    "@types/node": "24.19.2",
     "@types/react": "19.3.0",
     "@types/react-dom": "19.3.0",
     "ai": "7.1.18",
+    "axios": "1.23.0",
     "esbuild": "0.28.2",
     "jsdom": "31.0.1",
     "react": "19.3.1",

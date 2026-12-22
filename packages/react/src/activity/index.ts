@@ -1,5 +1,8 @@
 export { activity } from './store/activity';
-export type { ActivityJob, ActivityOptions, AskOptions, AskTextOptions, DoneOptions, FailOptions } from './store/activity';
+export type { ActivityJob, ActivityOptions, AskOptions, AskTextOptions, DoneOptions, FailOptions, RunOptions, RunningJob } from './store/activity';
+export { connectQueryClient, mutationActivity } from './requests/mutations';
+export type { MutationActivity, QueryClientLike } from './requests/mutations';
+export type { TransferEvent } from './requests/transfer';
 export { useChatActivity } from './chat/use-chat-activity';
 export type { ChatActivityOptions } from './chat/chat-activity';
 export type { ChatLike, ChatTool } from './chat/chat-types';

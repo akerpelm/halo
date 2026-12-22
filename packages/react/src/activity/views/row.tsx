@@ -4,6 +4,7 @@ import { useLook } from '../look/look';
 import { type ActivityRecord, activityStore } from '../store/activity-store';
 import { Question } from './question';
 import { StatusIcon } from './status-icon';
+import { useElapsed } from './use-elapsed';
 
 export function RowButtons({ job }: { job: ActivityRecord }) {
   const { labels, classNames } = useLook();
@@ -38,6 +39,7 @@ export function RowButtons({ job }: { job: ActivityRecord }) {
 
 export function Row({ job }: { job: ActivityRecord }) {
   const { classNames } = useLook();
+  const elapsed = useElapsed(job);
   if (job.question) {
     return (
       <li className="halo-activity-row" data-status="asking">
@@ -50,6 +52,7 @@ export function Row({ job }: { job: ActivityRecord }) {
     <li className="halo-activity-row" data-status={job.status}>
       <div className="halo-activity-row-head">
         <span className={cx('halo-activity-title', classNames.title)}>{job.title}</span>
+        {elapsed && <span className="halo-activity-note">{elapsed}</span>}
         {measured ? <span className="halo-activity-note">{percent(job.progress ?? 0)}</span> : <StatusIcon status={job.status} />}
       </div>
       {measured && (

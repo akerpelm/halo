@@ -15,6 +15,8 @@ export type ActivitySummary = {
   action?: string;
   /** From 0 to 1, when one job is running and reports it. */
   progress?: number;
+  /** How long one job without a percentage has been going, after its first few seconds. */
+  elapsed?: string;
   /** Jobs that are still going. */
   running: number;
 };

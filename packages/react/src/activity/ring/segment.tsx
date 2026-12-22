@@ -1,6 +1,6 @@
 import { useLayoutEffect, useRef, useState } from 'react';
 import type { ActivityStatus } from '../store/activity-store';
-import { createSegmentMotion, sectionAt } from './segment-motion';
+import { createSegmentMotion, isSplit, sectionAt } from './segment-motion';
 
 type SegmentProps = {
   index: number;
@@ -22,6 +22,7 @@ export function Segment({ index, count, status, progress, gradientId, reducedMot
     createSegmentMotion({ start, length }, count > 1 && !reducedMotion, (track, fill) => {
       trackRef.current?.style.setProperty('stroke-dasharray', track);
       fillRef.current?.style.setProperty('stroke-dasharray', fill);
+      fillRef.current?.style.setProperty('stroke-linecap', isSplit(fill) ? 'square' : 'butt');
     }),
   );
 
@@ -31,7 +32,10 @@ export function Segment({ index, count, status, progress, gradientId, reducedMot
   }, [motion]);
 
   useLayoutEffect(() => motion.place({ start, length }, reducedMotion), [motion, start, length, reducedMotion]);
-  useLayoutEffect(() => motion.fillTo(shown, reducedMotion), [motion, shown, reducedMotion]);
+  useLayoutEffect(() => {
+    if (indeterminate && !reducedMotion) motion.travel();
+    else motion.fillTo(shown, reducedMotion);
+  }, [motion, indeterminate, shown, reducedMotion]);
 
   return (
     <g className="halo-activity-segment" data-status={status} data-indeterminate={indeterminate || undefined}>

@@ -29,6 +29,8 @@ export type ActivityRecord = {
   detail?: string;
   /** From 0 to 1, or undefined while the amount of work is unknown. */
   progress?: number;
+  /** When it last started running: at the start, after an answer, and after a retry. */
+  since: number;
   /** Set while the job waits for someone, and higher for each new wait, so the oldest is dealt with first. */
   attention?: number;
   question?: ActivityQuestion;
@@ -37,9 +39,11 @@ export type ActivityRecord = {
   retry?: ActivityButton;
   action?: ActivityButton;
   onCancel?: () => void;
+  /** Runs when the job leaves the list, whoever removed it. */
+  onGone?: () => void;
 };
 
-type NewActivity = Pick<ActivityRecord, 'title' | 'detail' | 'onCancel'>;
+type NewActivity = Pick<ActivityRecord, 'title' | 'detail' | 'onCancel' | 'onGone'>;
 type Listener = () => void;
 
 const resumed = { status: 'running', attention: undefined, question: undefined, draft: undefined } as const;
@@ -56,8 +60,10 @@ function emit(next: readonly ActivityRecord[]) {
   const previous = jobs;
   jobs = next;
   for (const listener of listeners) listener();
-  for (const { id, question } of previous) {
-    if (question && next.find((job) => job.id === id)?.question !== question) question.settle();
+  for (const { id, question, onGone } of previous) {
+    const job = next.find((other) => other.id === id);
+    if (question && job?.question !== question) question.settle();
+    if (!job) onGone?.();
   }
 }
 
@@ -78,13 +84,14 @@ export const activityStore = {
   add(job: NewActivity) {
     if (!jobs.some(isLive)) batch += 1;
     counter += 1;
-    emit([...jobs, { ...job, id: counter, batch, status: 'running', runningTitle: job.title }]);
+    emit([...jobs, { ...job, id: counter, batch, status: 'running', runningTitle: job.title, since: Date.now() }]);
     return counter;
   },
 
   patch(id: number, patch: Partial<ActivityRecord>) {
     if (!activityStore.get(id)) return;
-    emit(jobs.map((job) => (job.id === id ? { ...job, ...patch } : job)));
+    const restarted = (job: ActivityRecord) => patch.status === 'running' && job.status !== 'running' && { since: Date.now() };
+    emit(jobs.map((job) => (job.id === id ? { ...job, ...patch, ...restarted(job) } : job)));
   },
 
   answer(id: number, answer: boolean | string) {

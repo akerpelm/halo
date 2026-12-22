@@ -28,7 +28,7 @@ toast.success('Invite sent', { description: 'They will get an email shortly' });
 
 ## What's different
 
-- **Work that is still running has a place.** `activity()` puts uploads, exports and agents in one small capsule. A job can report progress, `ask()` a question or `askText()` for a typed reply and await it, or fail with a retry. With the AI SDK, `useChatActivity(useChat())` shows an agent's work and its approvals. People can drag it to any of six places. [Details](https://haloui.dev/docs/activity).
+- **Work that is still running has a place.** `activity.run()` wraps a request and shows it in one small capsule that stays with people around the app: working, finished, or failed with a retry. A job can report progress, `ask()` a question or `askText()` for a typed reply and await it, or fail with a retry. With the AI SDK, `useChatActivity(useChat())` shows an agent's work and its approvals. People can drag it to any of six places. [Details](https://haloui.dev/docs/activity).
 - **Motion picks up where your finger leaves off.** Release velocity is fitted over the last 80 ms of pointer samples and handed to a closed-form spring, so motion is interruptible and never restarts from zero.
 - **Snapping by intent.** Drawer detents and toast dismissal are chosen from where a flick would coast to, not from fixed thresholds.
 - **Transform and opacity only.** Nothing animates layout.
@@ -51,7 +51,7 @@ toast.success('Invite sent', { description: 'They will get an email shortly' });
 | `halo-ui-react/drawer` | 5.9 kB (includes springs) |
 | `halo-ui-react/popover` | 4.7 kB (includes springs) |
 | `halo-ui-react/swipe` | 5.7 kB (includes springs) |
-| `halo-ui-react/activity` | 11.3 kB (includes springs) |
+| `halo-ui-react/activity` | 12.7 kB (includes springs) |
 | `halo-ui-react/spring` | 1.9 kB |
 | `styles.css` | 7.5 kB |
 
