@@ -185,6 +185,30 @@ describe('typed replies', () => {
   });
 });
 
+describe('what a question shows', () => {
+  it('lists facts, reads them out, and can favour neither answer', async () => {
+    render(<ActivityCapsule />);
+    const job = start('Paying');
+    act(() => void job.ask('Send the payment?', { facts: [{ label: 'To', value: 'Ana' }], emphasis: 'none' }));
+    expect(screen.getByRole('term').textContent).toBe('To');
+    expect(screen.getByRole('definition').textContent).toBe('Ana');
+    expect(document.querySelector('.halo-activity-button[data-primary]')).toBeNull();
+    expect(await screen.findByText('Send the payment? To: Ana.')).toBeTruthy();
+  });
+
+  it('can be taken back, which goes back to running without touching a newer question', async () => {
+    const job = start('Paying');
+    const controller = new AbortController();
+    const first = job.ask('Old?', { signal: controller.signal });
+    act(() => controller.abort());
+    expect(await first).toBe(false);
+    expect(jobs()[0]?.status).toBe('running');
+    act(() => void job.ask('New?'));
+    expect(await job.ask('Too late?', { signal: controller.signal })).toBe(false);
+    expect(jobs()[0]?.question?.text).toBe('New?');
+  });
+});
+
 describe('look', () => {
   const view = () => document.querySelector<HTMLElement>('.halo-activity-capsule')?.dataset.view;
 

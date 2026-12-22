@@ -1,7 +1,7 @@
 {
   "name": "halo-ui-react",
   "version": "0.1.0",
-  "description": "Spring-physics toast, drawer, popover and swipe actions for React. Native <dialog> drawer, native popover, polite and assertive announcements, no dependencies, and an llms.txt for AI agents.",
+  "description": "Show work that is still running, from uploads to AI agents, in one small capsule that opens when it needs someone. Plus toast, drawer, popover and swipe actions for React.",
   "license": "MIT",
   "author": "Alex Kerpelman",
   "homepage": "https://haloui.dev",
@@ -28,7 +28,10 @@
     "popover",
     "swipe-actions",
     "swipe",
-    "progress"
+    "progress",
+    "ai-agent",
+    "ai-sdk",
+    "human-in-the-loop"
   ],
   "type": "module",
   "sideEffects": [
@@ -156,15 +159,18 @@
     "react-dom": ">=18.2"
   },
   "devDependencies": {
+    "@ai-sdk/react": "4.0.214",
     "@testing-library/react": "16.3.3",
     "@types/react": "19.3.0",
     "@types/react-dom": "19.3.0",
+    "ai": "7.1.18",
     "esbuild": "0.28.2",
     "jsdom": "31.0.1",
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "tsup": "9.0.0",
     "typescript": "6.0.3",
-    "vitest": "5.1.0"
+    "vitest": "5.1.0",
+    "zod": "^4.6.7"
   }
 }

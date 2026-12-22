@@ -1,13 +1,16 @@
 export type ActivityStatus = 'running' | 'asking' | 'failed' | 'done';
 
+export type ActivityFact = { label: string; value: string };
+
 type AnyQuestion = {
   text: string;
   detail?: string;
+  facts: readonly ActivityFact[];
   /** Called with nothing when the job ends before anyone answers. */
   settle: (answer?: boolean | string) => void;
 };
 
-export type ChoiceQuestion = AnyQuestion & { kind: 'choice'; confirm: string; deny: string };
+export type ChoiceQuestion = AnyQuestion & { kind: 'choice'; confirm: string; deny: string; emphasis: 'confirm' | 'none' };
 
 export type ReplyQuestion = AnyQuestion & { kind: 'reply'; placeholder?: string; submit: string; suggestions: readonly string[] };
 
@@ -38,6 +41,8 @@ export type ActivityRecord = {
 
 type NewActivity = Pick<ActivityRecord, 'title' | 'detail' | 'onCancel'>;
 type Listener = () => void;
+
+const resumed = { status: 'running', attention: undefined, question: undefined, draft: undefined } as const;
 
 const EMPTY: readonly ActivityRecord[] = [];
 
@@ -84,7 +89,11 @@ export const activityStore = {
 
   answer(id: number, answer: boolean | string) {
     activityStore.get(id)?.question?.settle(answer);
-    activityStore.patch(id, { status: 'running', attention: undefined, question: undefined, draft: undefined });
+    activityStore.patch(id, resumed);
+  },
+
+  withdraw(id: number, question: ActivityQuestion) {
+    if (activityStore.get(id)?.question === question) activityStore.patch(id, resumed);
   },
 
   retry(id: number) {

@@ -17,6 +17,7 @@ for await (const step of agent.run(prompt, controller.signal)) {
     const pickedFirst = await job.ask(step.text, {
       confirm: first,
       deny: second,
+      emphasis: 'none',
     });
     if (controller.signal.aborted) break;
     agent.reply(pickedFirst ? first : second);

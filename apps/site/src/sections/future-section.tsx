@@ -1,14 +1,13 @@
 import { Section } from '../components/section';
 
 const ideas = [
-  ['Ready-made agent connections', 'Plug in the agent framework you already use, instead of wiring each step by hand.'],
   ['Start from the capsule', 'Type a request into it, not only a reply. It goes off, works, and comes back when it needs you.'],
-  ['On any page, or on your desktop', 'The same capsule as a browser extension or an app of its own, with your own API key.'],
+  ['More ready-made agent connections', 'The AI SDK works today. Other agent frameworks could plug in the same way.'],
 ] as const;
 
 export function FutureSection() {
   return (
-    <Section id="next" title="Where this could go" lede="Ideas we’re exploring. None of these exist yet.">
+    <Section id="next" title="Where this could go" lede="Ideas we’re exploring. Neither exists yet.">
       <dl className="m-0 grid gap-8">
         {ideas.map(([term, detail]) => (
           <div key={term} className="border-t border-line pt-4">

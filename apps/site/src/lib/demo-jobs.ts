@@ -33,7 +33,14 @@ export function createDemoJobs() {
     async sendReminders() {
       const job = start('Writing 3 reminders');
       await ramp(job, 0, 0.4, 2400, () => 'Reading invoices');
-      const ok = await job.ask('Send reminders to 3 clients?', { detail: 'They owe $4,135 between them.', confirm: 'Send reminders', deny: 'Don’t send' });
+      const ok = await job.ask('Send reminders to 3 clients?', {
+        facts: [
+          { label: 'To', value: 'Northwind Studio, Harbor & Pine, Alder Works' },
+          { label: 'Total owed', value: '$4,135' },
+        ],
+        confirm: 'Send reminders',
+        deny: 'Don’t send',
+      });
       if (!ok) {
         job.done('Reminders not sent');
         return;

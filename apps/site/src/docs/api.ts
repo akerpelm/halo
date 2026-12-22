@@ -150,8 +150,8 @@ export const activityFunctions: PropRow[] = [
   { name: 'activity(title, options?)', type: 'ActivityJob', description: 'Starts a job and returns the calls below. Options: detail, a second line; onCancel, which adds a Cancel button to the job in the list.' },
   { name: 'job.progress(value, detail?)', type: '0 to 1', description: 'Fills this job’s section of the edge. Leave it out when you cannot tell how far along you are.' },
   { name: 'job.update(title, options?)', type: 'void', description: 'Changes the title while the job runs.' },
-  { name: 'job.ask(question, options?)', type: 'Promise<boolean>', description: 'Opens the capsule with two buttons and waits. Options: detail, confirm and deny. Resolves false if the job ends first.' },
-  { name: 'job.askText(question, options?)', type: 'Promise<string | null>', description: 'Opens the capsule with a field and waits. Options: detail, placeholder, suggestions and submit. Resolves null if the job ends first.' },
+  { name: 'job.ask(question, options?)', type: 'Promise<boolean>', description: 'Opens the capsule with two buttons and waits. Options: detail, facts, confirm, deny, emphasis and signal. Resolves false if the job ends first.' },
+  { name: 'job.askText(question, options?)', type: 'Promise<string | null>', description: 'Opens the capsule with a field and waits. Options: detail, facts, signal, placeholder, suggestions and submit. Resolves null if the job ends first.' },
   { name: 'job.fail(title, options?)', type: 'void', description: 'Opens the capsule with the reason. Options: detail, retry and retryLabel. Retrying puts the job back to running.' },
   { name: 'job.done(title, options?)', type: 'void', description: 'Finishes the job. The result stays until someone clears it. Options: detail and action.' },
   { name: 'job.dismiss()', type: 'void', description: 'Takes the job away without a result.' },
@@ -175,6 +175,14 @@ export const activityProps: PropRow[] = [
   { name: 'labels', type: 'Partial<ActivityLabels>', description: 'Change or translate every built-in word, including the ones only screen readers hear.' },
   { name: 'classNames', type: '{ capsule, closed, card, title, detail, button, primaryButton, input }', description: 'Add a class to any part, such as Tailwind utilities.' },
   { name: 'renderClosed', type: '(summary) => ReactNode', description: 'Draw the inside of the closed capsule. You get status, text, note, action, progress and running.' },
+];
+
+export const chatActivityOptions: PropRow[] = [
+  { name: 'title', type: 'string', default: "'Working on it'", description: 'What the job is called while the agent works.' },
+  { name: 'step', type: '(tool) => string | undefined', description: 'Name the job after the running tool, in plain words. You get its name and input.' },
+  { name: 'approval', type: '(tool) => { question, … }', description: 'Word an approval. Takes the same options as ask().' },
+  { name: 'done', type: '{ title, detail, action }', default: "{ title: 'Finished' }", description: 'What the finished job says.' },
+  { name: 'failed', type: 'string', default: "'Something went wrong'", description: 'What a failed job says. The error message goes below it.' },
 ];
 
 export const activityTokens: PropRow[] = [

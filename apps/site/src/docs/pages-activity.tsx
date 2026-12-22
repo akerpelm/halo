@@ -3,11 +3,12 @@ import { DemoActivity } from '../components/demo-activity';
 import { DemoAgent } from '../components/demo-agent';
 import { DemoPosition } from '../components/demo-position';
 import { agentCode } from '../lib/agent-code';
+import { chatCode } from '../lib/chat-code';
 import { defaultLook } from '../lib/activity-look';
 import { LookStage } from '../components/look-stage';
 import { useSettings } from '../lib/settings';
 import { sizes } from '../lib/package-facts';
-import { activityFunctions, activityProps, activityTokens } from './api';
+import { activityFunctions, activityProps, activityTokens, chatActivityOptions } from './api';
 import { Link } from '../components/link';
 import type { DocPage } from './pages';
 import { Plaque } from './plaque';
@@ -30,6 +31,7 @@ export const activityPage: DocPage = {
     { id: 'reply', title: 'Ask for a typed reply' },
     { id: 'fail', title: 'Offer a retry' },
     { id: 'agents', title: 'Show an AI agent’s work' },
+    { id: 'ai-sdk', title: 'Connect the AI SDK' },
     { id: 'place', title: 'Drag it, or place it' },
     { id: 'circle', title: 'Shrink it to a circle' },
     { id: 'look', title: 'Make it yours' },
@@ -73,6 +75,25 @@ job.done('Q4 report ready', {
 });
 if (ok) await sendAll();`}
       />
+      <P>
+        Before something that sends, spends or deletes, list exactly what will happen in <C>facts</C>. When neither answer is the expected one, set <C>emphasis</C> to{' '}
+        <C>none</C> so both buttons look the same.
+      </P>
+      <CodeBlock
+        label="payment.ts"
+        code={`const ok = await job.ask('Send this payment?', {
+  facts: [
+    { label: 'To', value: 'Sala Norte' },
+    { label: 'Amount', value: '€420.00' },
+  ],
+  confirm: 'Send €420.00',
+  deny: 'Don’t send',
+  emphasis: 'none',
+});`}
+      />
+      <P>
+        If the question stops mattering, abort the <C>signal</C> you passed. The question goes away and the job carries on.
+      </P>
       <H2 id="reply">Ask for a typed reply</H2>
       <P>
         <C>askText()</C> opens a field instead of two buttons. Suggestions send in one press. Enter sends and Shift+Enter adds a line. What someone has typed is kept if they put the
@@ -109,6 +130,21 @@ if (note === null) return; // the job ended first`}
       <div className="my-6">
         <DemoAgent />
       </div>
+      <H2 id="ai-sdk">Connect the AI SDK</H2>
+      <P>
+        <C>useChatActivity()</C> takes what <C>useChat()</C> returns and shows it as one job: what the agent is doing, each tool that needs approval, a retry if the request fails, and
+        the result. Call it in a component that stays mounted, such as your layout. It adds no dependency, and it is tested against AI SDK 7.
+      </P>
+      <CodeBlock label="assistant.tsx" code={chatCode} />
+      <P>
+        By default an approval names the tool, lists everything the agent wants to run it with, and favours neither button. Use <C>approval</C> to say it in your own words. If someone
+        cancels, or answers in your chat instead, the capsule never sends an answer for them. Decide which tools need approval on your server.
+      </P>
+      <P>
+        <C>sendAutomaticallyWhen</C> is what makes the agent carry on after an answer. Without it, the job keeps running until your app sends the next message. Trying again asks for the
+        whole reply again, so tools that need no approval can run twice.
+      </P>
+      <PropTable rows={chatActivityOptions} caption="useChatActivity options" nameLabel="Option" />
       <H2 id="place">Drag it, or place it</H2>
       <P>People can drag or flick the capsule to six places. Every place is marked while they drag, and an outline shows where it will land.</P>
       <div className="my-6">

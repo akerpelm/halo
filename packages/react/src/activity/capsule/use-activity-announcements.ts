@@ -10,7 +10,7 @@ export function useActivityAnnouncements(jobs: readonly ActivityRecord[], announ
   useEffect(() => {
     const changed = jobs.filter((job) => heard.current.get(job.id) !== job.status);
     heard.current = new Map(jobs.map((job) => [job.id, job.status]));
-    const message = (job: ActivityRecord) => (job.question ? sentence(job.question.text, job.question.detail) : sentence(job.title, job.detail));
+    const message = (job: ActivityRecord) => (job.question ? sentence(job.question.text, job.question.detail, ...job.question.facts.map(({ label, value }) => `${label}: ${value}`)) : sentence(job.title, job.detail));
     const urgent = changed.filter((job) => job.status === 'failed');
     const calm = changed.filter((job) => job.status !== 'failed');
     if (urgent.length > 0) announce(sentence(...urgent.map(message)), true);

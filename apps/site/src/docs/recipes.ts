@@ -18,11 +18,11 @@ Keep toasts for news that needs no answer.`,
     title: 'Show an AI agent’s work',
     when: 'Your product runs an agent that searches, uses tools, or needs decisions.',
     prompt: () => `Show this app's AI agent in Halo Activity. Read ${LLMS_URL} first.
-1. Render <ActivityCapsule /> once near the root, and start one job per run: const job = activity('Searching the web', { onCancel }).
+1. Render <ActivityCapsule /> once near the root. If the app uses the AI SDK's useChat(), pass its result to useChatActivity() from 'halo-ui-react/activity', word the approvals with its options, and stop here. Otherwise start one job per run: const job = activity('Searching the web', { onCancel }).
 2. Call job.update('Reading pages') when the agent moves to a new step. Use plain words, not tool names.
-3. When it needs a decision, call await job.ask(question, { detail, confirm, deny }) and label the buttons with the two choices.
+3. When it needs a decision, call await job.ask(question, { detail, confirm, deny, emphasis: 'none' }) and label the buttons with the two choices.
 4. ask() resolves false if the job is cancelled, so abort the agent in onCancel and check the signal before using the answer.
-5. Ask before anything that sends, spends or deletes. Finish with job.done(title, { action }) that opens the result.`,
+5. Ask before anything that sends, spends or deletes, and list exactly what will happen in facts: [{ label, value }]. Finish with job.done(title, { action }) that opens the result.`,
   },
   {
     id: 'recipe-toasts',

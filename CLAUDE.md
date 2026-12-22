@@ -18,7 +18,7 @@ packages/react   halo-ui-react, the library (tsup, no runtime dependencies besid
   src/drawer/      root/ trigger/ content/ handle/ title/ description/ close/ scroll/ + index.parts.ts
   src/toast/       store/ toaster/ toast-item/ icons/
   src/popover/     root/ trigger/ popup/ (placement, motion) title/ description/ close/ + index.parts.ts
-  src/activity/    look/ (labels, icons, class names) store/ (jobs, ask, retry) capsule/ (morph, move, positions, focus) ring/ views/
+  src/activity/    chat/ (useChatActivity for the AI SDK) look/ (labels, icons, class names) store/ (jobs, ask, retry) capsule/ (morph, move, positions, focus) ring/ views/
   src/swipe/       group/ (layout, focus) root/ (geometry, motion) content/ (drag) actions/ action/ + index.parts.ts
   src/styles.css   the material and all worlds as CSS custom properties
   test/            vitest + jsdom
@@ -40,7 +40,7 @@ Entry points: `halo-ui-react`, `halo-ui-react/activity`, `halo-ui-react/toast`, 
 ```sh
 pnpm install
 pnpm dev         # builds the library, then runs the site with library source aliased in
-pnpm test        # 130 library tests (vitest)
+pnpm test        # 142 library tests (vitest)
 pnpm typecheck
 pnpm build
 pnpm --filter haloui-site test:e2e   # 184 Playwright checks against a prerendered preview build
@@ -112,6 +112,8 @@ Bring a library change's behaviour under test: break the code on purpose and con
 - `shape="circle"` applies only while nobody is needed; a waiting job always gets words.
 - A finishing ring aims past the end and stops there (`CLOSE_AIM`), because a spring that settles on 100% creeps through the last few percent.
 - `capsule-glow.tsx` holds a second copy of the ring, so scope selectors in tests to `.halo-activity-capsule`.
+- Halo is for any work still running, and agent work is a big reason to use it, not the only one (owner, 2026-12-22). Keep the hero general. The browser extension and desktop app ideas are off the site.
+- `useChatActivity` reads the AI SDK by shape, so the library has no dependency on it. `ai`, `@ai-sdk/react` and `zod` are dev dependencies: the tests run the real `useChat`. It must never send an answer nobody gave: `ask()` also resolves false when a job goes away.
 - "Where this could go" on the home page lists ideas that do not exist. Keep it labelled that way and without dates.
 - Software-rendered Chromium (the Playwright default) draws a sharp ghost of the page near the edges of blurred glass. GPU rendering does not. Do not chase it.
 

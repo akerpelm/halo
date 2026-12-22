@@ -38,6 +38,7 @@ export function createAgentJob({ onStep, onPlan, onRead, onEnd }: AgentEvents) {
       detail: 'May 12 is €180 cheaper. May 19 includes lunch.',
       confirm: 'May 12',
       deny: 'May 19',
+      emphasis: 'none',
     });
     if (stopped) return;
     const plan: AgentPlan = first ? 'May 12' : 'May 19';
