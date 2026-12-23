@@ -3,7 +3,7 @@
 Activity, Toast, Drawer, Popover and Swipe actions for React, with a frosted-glass material and nine visual worlds. Activity (work that is still running) leads; the springs are how it moves, not the pitch.
 
 - Site: https://haloui.dev (docs, playground, showcase)
-- npm: `halo-ui-react` (0.1.0, MIT)
+- npm: `halo-ui-react` (0.2.0, MIT)
 - Repo: https://github.com/akerpelm/halo (public)
 
 Picking up work? `docs/handoff.md` has the current state and next items, and wins over the lists at the end of this file.
@@ -99,15 +99,14 @@ Bring a library change's behaviour under test: break the code on purpose and con
 - `apps/site/vite.config.ts` aliases `halo-ui-react/*` to library source, and `apps/site/tsconfig.json` `paths` does the same for types. A new or moved library entry needs both, or CI's typecheck (which runs before any build) cannot find it.
 - The domain is `haloui.dev` but the package is `halo-ui-react`. When renaming, never touch `haloui.dev`.
 
-## On the `home-concept` branch (pushed 2026-12-23, not merged)
+## Activity and the new home page (merged and released 2026-12-23)
 
-- `halo-ui-react/activity`, its docs page, and a new home page that leads with it. The section below still describes what is live.
+- `halo-ui-react/activity`, its docs pages, and a home page that leads with it.
 - The home story pins one enlarged capsule and drives a real job from the scroll position (`lib/story-job.ts`). `capsule-glow.tsx` copies the capsule's ring each frame and blurs it, so the page is only lit by what the job is doing. Its height is one screen per chapter.
 - Every `ActivityCapsule` shows the same jobs, so only one may be mounted at a time on a page: the home sections mount theirs while in view.
 - Springs are not a selling point here (owner, 2026-12-22): keep them to the Motion page and the `spring` prop. The cable-hung docs panes were removed.
 - The agent demo is scripted (`lib/agent-job.ts`) and says so on the page. The site has no model or search behind it.
 - Search and the docs and playground chunks load on demand. After a deploy an open tab can ask for a file that is gone: search offers a reload, and pages reload once by themselves (`lib/lazy-surfaces.ts`).
-- Do not deploy it before a release that contains activity: the home page tells people to `npm i halo-ui-react` for it.
 - Activity's browser tests also pass in Playwright's Firefox and WebKit (2026-12-22). Nothing has been tried in Safari itself or on a real phone.
 - The site opens dark unless someone picked light (owner, 2026-12-22); it does not follow the system setting. The OG cards are dark too.
 - The capsule's look is props (`shape`, `radius`, `coat`, `icons`, `labels`, `classNames`, `renderClosed`) plus the `--halo-activity-*` and `--halo-ring-*` custom properties. Every built-in word lives in `activity/look/labels.ts`: never type one into a view.
@@ -125,17 +124,17 @@ Bring a library change's behaviour under test: break the code on purpose and con
 - The home page ends once, on "Put your first job on screen." (`get-started.tsx`), and the footer is one row of links on every page. The owner asked for less text (2026-12-22): say each thing once, and keep the ideas list and the toast and drawer setups off the page.
 - Software-rendered Chromium (the Playwright default) draws a sharp ghost of the page near the edges of blurred glass. GPU rendering does not. Do not chase it.
 
-## Current state (2026-11-25)
+## Current state (2026-12-23)
 
-Live at haloui.dev, `main` at the latest commit, all checks green.
+Live at haloui.dev from `main`.
 
-- Four components: Toast, Drawer, Popover (native `popover` attribute, CSS anchor positioning with a measured fallback) and Swipe actions (rows over real buttons; a full swipe clicks the commit button). Sizes come from `sizes.json`.
+- Five components: Activity, Toast, Drawer, Popover (native `popover` attribute, CSS anchor positioning with a measured fallback) and Swipe actions (rows over real buttons; a full swipe clicks the commit button). Sizes come from `sizes.json`.
 - Every route is prerendered (`docs/toast.html`, served without a trailing slash) with its own title, description, canonical, Open Graph tags and a 1200x630 image (`public/og/`). Real 404s, `robots.txt`, `sitemap.xml`, `/docs` 301s to `/docs/getting-started`, every docs page has a `.md` twin, and `/llms.txt` follows the llms.txt spec.
-- Home: eyebrow "An alternative to Sonner and Vaul", headline "Components that keep the speed of your flick.", a facts strip read from the package, the toast section (Why springs, four extra toast types, the spec card), "Three more on the same spring" (live drawer, popover and swipe demos), Worlds, and a "Get started" close.
-- Docs (13 pages, grouped): Getting started, Next.js and SSR, Migrate from Sonner, Migrate from Vaul, Toast, Drawer, Popover, Swipe actions, Worlds, Motion, Customize, Accessibility, For agents. The Accessibility page still covers only the toast and drawer.
+- Home: leads with Activity; the sections are listed under Layout.
+- Docs (15 pages, grouped): the list is `docPages` and `src/routes.ts`. Activity and Connect your requests are the newest.
 - Playground: Toast, Drawer, Popover and Swipe builders, each with live preview and code or an agent prompt.
 - CI on pull requests and pushes to `main`: typecheck, tests, build, the size check, and the Playwright suite. Tag pushes (`v*`) run `publish.yml`.
-- npm: 0.1.0 is `latest`, without Popover, Swipe or the named drawer exports. 0.2.0 is prepared on `home-concept` (2026-12-23) and publishes when the owner pushes the `v0.2.0` tag.
+- npm: 0.2.0 is `latest`, published from `publish.yml` with trusted publishing and provenance. npm took a few minutes to show it after the workflow passed.
 
 ## Decisions not to undo
 
@@ -150,7 +149,7 @@ Live at haloui.dev, `main` at the latest commit, all checks green.
 
 ## Waiting on the owner
 
-1. Push the `v0.2.0` tag. The trusted publisher was added on 2026-12-23 and expires if nothing is published with it by 2026-12-25 14:21 UTC; after that, delete it on npmjs.com and add it again (user `akerpelm`, repository `halo`, workflow `publish.yml`, no environment, allow `npm publish`).
+1. Done 2026-12-23: the trusted publisher works and 0.2.0 is out. Later releases need only the tag.
 2. Run `npm login`, then `npm deprecate halo-ui-react@0.0.0-stage "Placeholder from staged publishing; install halo-ui-react@latest"`.
 3. Test on a real iPhone in Safari (swipe versus scroll, popover placement, typing in a popover with the keyboard open) and in Firefox (no anchor positioning, so the popover's fallback placement; no exit animation). Nothing has been checked on a real device.
 4. Cloudflare AI crawler settings (allow search and agent bots; decide on training bots), Search Console and Bing verification with the sitemap, GitHub topics, description and social preview image.
@@ -159,7 +158,7 @@ Live at haloui.dev, `main` at the latest commit, all checks green.
 
 ## Next for agents, in priority order
 
-1. Once 0.2.0 is `latest` on npm, push `home-concept` to `main`, check the live site, and update this file: the npm version at the top, and Current state.
+1. The live-model test app and the other items in `docs/handoff.md`.
 2. The rest of the 0.2 plan: drawer handling when the on-screen keyboard opens (`visualViewport`), nested and non-modal drawers, `toast.custom()` and a toast `cancel` button, `halo-ui-react/testing`.
 3. Docs P2: guides (custom content, async and promises, streaming, undo, multiple toasters, a drawer with a form, nested drawers, testing) and reference pages (types, browser support, troubleshooting, the spring engine, a worlds comparison with render cost). Each needs a `routes.ts` entry, a `docPages` entry and an OG image (`pnpm --filter haloui-site og`).
 4. Publish the shadcn registry (`/r/toast.json`, `/r/drawer.json`, and popover and swipe), then submit to the shadcn directory and 21st.dev.

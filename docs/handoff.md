@@ -3,10 +3,9 @@
 Written 2026-12-22. This session made Activity useful without a percentage, and connected it to common request libraries.
 
 ## Where it stands
-- Everything is on the `home-concept` branch, pushed to GitHub on 2026-12-23 without a pull request. `main` is unchanged, so haloui.dev still shows the old springs-led site.
-- npm `latest` is 0.1.0, which has no Activity, Popover or Swipe. All of that is in 0.2.0, prepared on this branch on 2026-12-23 and not published yet.
+- Merged to `main` and live at haloui.dev on 2026-12-23. `home-concept` was fast-forwarded into it.
+- npm `latest` is 0.2.0, with Activity, Popover and Swipe.
 - The pitch is "start it, carry on, Halo speaks up". Most work has no percentage, so the home story shows none. Agent work is a big reason to use it, not the only one.
-- The owner wants this on `main` as soon as it is not blocked (2026-12-23). It is blocked until 0.2.0 is on npm: merging deploys the site, and its home page tells people to `npm i halo-ui-react` for Activity.
 - Checked on 2026-12-23: typecheck clean, 175 library tests, and 193 Chromium tests. Activity's 19 tests passed in Firefox and WebKit before the 2026-12-23 fixes, and were not repeated after them.
 
 ## Changed this session
@@ -26,14 +25,11 @@ Written 2026-12-22. This session made Activity useful without a percentage, and 
 
 ## Open questions and HUMAN gates
 - Live-model test app: go ahead or not? It was offered on 2026-12-22 and not answered. It needs an API key from the owner and costs a little to run.
-- The owner pushes the `v0.2.0` tag. The npm trusted publisher is set up, and expires if nothing is published by 2026-12-25 14:21 UTC.
-- Open a pull request for `home-concept`? It would run CI. Merging it deploys the site, so that waits for 0.2.0.
 - Real iPhone and Android checks need the owner's devices.
 - Showing it to about five people who build agents, before or after the release, is the owner's to arrange.
 
 ## Next session (at most 4 items)
 1. Live-model test app, once the owner says yes and supplies a key: a small chat in its own local folder outside this public repo, with one tool that needs approval and one that does not. Done when approve, decline, stop, failure and "Try again" have each been seen working. Read `packages/react/src/activity/chat/use-chat-activity.ts`, `packages/react/src/activity/chat/chat-activity.ts`, `apps/site/src/lib/chat-code.ts`.
-2. Once 0.2.0 is `latest` on npm, push `home-concept` to `main` (the owner asked for this on 2026-12-23), then check haloui.dev.
 
 ## Later
 - A `steps` option for jobs with known steps ("2 of 3"). Proposed on 2026-12-22 and put off.
@@ -43,7 +39,7 @@ Written 2026-12-22. This session made Activity useful without a percentage, and 
 - The rest of the 0.2 plan, the docs guides and the shadcn registry (`CLAUDE.md`, "Next for agents").
 
 ## Read first
-1. `CLAUDE.md`, above all "On the `home-concept` branch"
+1. `CLAUDE.md`, above all "Activity and the new home page"
 2. `packages/react/src/activity/store/activity.ts`
 3. `apps/site/src/docs/pages-activity.tsx`
 4. `DESIGN.md`, before any visual change
@@ -51,4 +47,4 @@ Written 2026-12-22. This session made Activity useful without a percentage, and 
 ## Running state
 - A `vite preview` of the current build was serving http://localhost:4173 on 2026-12-22. It may stop when that session closes. If it is gone: `pnpm build`, then `npx vite preview --port 4173 --strictPort` in `apps/site`.
 - Playwright reuses whatever is on port 4173, so rebuild before testing or it tests old code.
-- Branches: `home-concept` (current work), `activity` (an earlier step, already contained in it), `main` (live).
+- Branches: `main` (live). `home-concept` and `activity` are contained in it.
