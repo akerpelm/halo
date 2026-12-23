@@ -294,3 +294,22 @@ for (const look of [
     expect(results.violations.map((v) => v.id)).toEqual([]);
   });
 }
+
+test('every button in the open list stays on one line at 320px', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 700 });
+  const jobs = await openDemo(page);
+  await jobs.getByRole('button', { name: 'Sync bank' }).click();
+  await capsule(page).getByRole('button').click();
+  await expect(capsule(page).getByRole('button', { name: 'Clear finished' })).toBeVisible({ timeout: 15_000 });
+  await atRest(page);
+  const lines = await capsule(page)
+    .locator('.halo-activity-quiet')
+    .evaluateAll((buttons) =>
+      buttons.map((button) => {
+        const range = document.createRange();
+        range.selectNodeContents(button);
+        return range.getClientRects().length;
+      }),
+    );
+  expect(lines).toEqual([1, 1, 1]);
+});

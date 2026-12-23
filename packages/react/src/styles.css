@@ -518,9 +518,6 @@
     position: absolute;
     inset: -10px;
   }
-  .halo-drawer-handle {
-    height: 44px;
-  }
 }
 
 .halo-toast-action:focus-visible,
@@ -834,6 +831,21 @@ dialog.halo-drawer::backdrop {
 }
 .halo-drawer-panel[data-dragging] .halo-drawer-handle {
   cursor: grabbing;
+}
+@media (pointer: coarse) {
+  .halo-drawer-handle {
+    height: 44px;
+  }
+  .halo-drawer-handle[data-orientation='vertical'] {
+    width: 44px;
+    height: 120px;
+  }
+  .halo-drawer[data-side='right'] .halo-drawer-handle {
+    left: 0;
+  }
+  .halo-drawer[data-side='left'] .halo-drawer-handle {
+    right: 0;
+  }
 }
 .halo-drawer-handle:focus-visible {
   outline: 2px solid var(--halo-focus);
@@ -1657,6 +1669,10 @@ dialog.halo-drawer::backdrop {
   padding: 0 10px;
   background: none;
   color: var(--halo-fg-muted);
+}
+.halo-activity-clear {
+  display: block;
+  margin: 8px 0 -8px -10px;
 }
 .halo-activity-quiet:hover {
   color: var(--halo-fg);

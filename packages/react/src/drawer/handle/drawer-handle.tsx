@@ -7,7 +7,7 @@ import { type DrawerSide, isVertical } from '../utils/geometry';
 const OPEN_KEY: Record<DrawerSide, string> = { bottom: 'ArrowUp', top: 'ArrowDown', left: 'ArrowRight', right: 'ArrowLeft' };
 const CLOSE_KEY: Record<DrawerSide, string> = { bottom: 'ArrowDown', top: 'ArrowUp', left: 'ArrowLeft', right: 'ArrowRight' };
 
-/** The grabber. A real button: press it to cycle detents, or use the arrow keys to step. */
+/** The grabber. A real button: press it to open to the next detent, or use the arrow keys to step. */
 export function DrawerHandle({ className, ...props }: ButtonHTMLAttributes<HTMLButtonElement>) {
   const { side, snapPoints } = useDrawerRootContext('Handle');
   const content = useDrawerContentContext();

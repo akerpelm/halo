@@ -20,3 +20,14 @@ for (const path of auditedPaths) {
     });
   }
 }
+
+test('the docs menu scrolls by itself in a short window, and shows the current page', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 600 });
+  await openPage(page, '/docs/agents');
+  const menu = page.getByRole('navigation', { name: 'Docs', exact: true });
+  await expect(menu.getByRole('link', { name: 'For agents' })).toBeInViewport({ ratio: 1 });
+  await menu.hover();
+  await page.mouse.wheel(0, -2000);
+  await expect(menu.getByRole('link', { name: 'Getting started' })).toBeInViewport({ ratio: 1 });
+  expect(await page.evaluate(() => window.scrollY)).toBe(0);
+});

@@ -31,9 +31,9 @@ test.describe('popover', () => {
     const box = await popup.boundingBox();
     expect(box?.x).toBeGreaterThanOrEqual(0);
     expect((box?.x ?? 0) + (box?.width ?? 0)).toBeLessThanOrEqual(320);
-    const side = await popup.getAttribute('data-side');
-    const attachY = await popup.evaluate((el) => el.style.getPropertyValue('--halo-attach-y'));
-    expect(attachY).toBe(side === 'bottom' ? '0%' : '100%');
+    await expect
+      .poll(() => popup.evaluate((el) => `${el.dataset.side} ${el.style.getPropertyValue('--halo-attach-y')}`))
+      .toMatch(/^(bottom 0%|top 100%)$/);
   });
 
   test('closes when its trigger scrolls under the header, without moving the page', async ({ page }) => {
@@ -174,4 +174,20 @@ test.describe('playground', () => {
     });
   }
 
+});
+
+test.describe('on a touch screen', () => {
+  test.use({ hasTouch: true, isMobile: true, viewport: { width: 390, height: 800 } });
+
+  test('the drawer handle is at least 44px across, from the bottom and from the side', async ({ page }) => {
+    await openPage(page, '/docs/drawer');
+    for (const [trigger, side] of [['Two sizes', 'height'], ['Side panel', 'width']] as const) {
+      await page.getByRole('button', { name: trigger }).tap();
+      const handle = page.locator('dialog[open] .halo-drawer-handle');
+      await expect(handle).toBeVisible();
+      expect(await handle.evaluate((el, key) => Number.parseFloat(getComputedStyle(el)[key]), side)).toBeGreaterThanOrEqual(44);
+      await page.keyboard.press('Escape');
+      await expect(page.locator('dialog[open]')).toHaveCount(0);
+    }
+  });
 });

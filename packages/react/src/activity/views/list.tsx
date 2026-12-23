@@ -10,11 +10,6 @@ export function List({ jobs, label, onClose, onMove }: ListProps) {
     <>
       <div className="halo-activity-header">
         <span className="halo-activity-heading">{label}</span>
-        {jobs.some((job) => !isLive(job)) && (
-          <button type="button" className="halo-activity-quiet" onClick={activityStore.clearFinished}>
-            {labels.clearFinished}
-          </button>
-        )}
         {onMove && (
           <button type="button" className="halo-activity-quiet" onClick={onMove}>
             {labels.move}
@@ -29,6 +24,11 @@ export function List({ jobs, label, onClose, onMove }: ListProps) {
           <Row key={job.id} job={job} />
         ))}
       </ul>
+      {jobs.some((job) => !isLive(job)) && (
+        <button type="button" className="halo-activity-quiet halo-activity-clear" onClick={activityStore.clearFinished}>
+          {labels.clearFinished}
+        </button>
+      )}
     </>
   );
 }

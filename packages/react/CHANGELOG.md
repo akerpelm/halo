@@ -17,6 +17,7 @@ All notable changes to `halo-ui-react`. The format follows [Keep a Changelog](ht
 ### Changed
 
 - README: claims replaced with the behaviour behind them, and a size table generated from the build (toast 8.5 kB, drawer 5.9 kB, min+gzip).
+- The drawer handle is 44px across on touch screens. A later rule had kept it at 32px.
 - Package description rewritten, and `bottom-sheet`, `notifications` and `snackbar` added to keywords.
 
 ## 0.1.0 (2026-11-15)
