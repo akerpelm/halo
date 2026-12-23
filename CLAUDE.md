@@ -135,7 +135,7 @@ Live at haloui.dev, `main` at the latest commit, all checks green.
 - Docs (13 pages, grouped): Getting started, Next.js and SSR, Migrate from Sonner, Migrate from Vaul, Toast, Drawer, Popover, Swipe actions, Worlds, Motion, Customize, Accessibility, For agents. The Accessibility page still covers only the toast and drawer.
 - Playground: Toast, Drawer, Popover and Swipe builders, each with live preview and code or an agent prompt.
 - CI on pull requests and pushes to `main`: typecheck, tests, build, the size check, and the Playwright suite. Tag pushes (`v*`) run `publish.yml`.
-- npm: 0.1.0 is `latest`, without Popover, Swipe or the named drawer exports. `CHANGELOG.md` has them under Unreleased; the next release is 0.2.0.
+- npm: 0.1.0 is `latest`, without Popover, Swipe or the named drawer exports. 0.2.0 is prepared on `home-concept` (2026-12-23) and publishes when the owner pushes the `v0.2.0` tag.
 
 ## Decisions not to undo
 
@@ -150,7 +150,7 @@ Live at haloui.dev, `main` at the latest commit, all checks green.
 
 ## Waiting on the owner
 
-1. Add the trusted publisher on npmjs.com: user `akerpelm`, repository `halo`, workflow `publish.yml`, no environment, allow `npm publish`. Then an agent prepares 0.2.0 and the owner pushes the `v0.2.0` tag.
+1. Push the `v0.2.0` tag. The trusted publisher was added on 2026-12-23 and expires if nothing is published with it by 2026-12-25 14:21 UTC; after that, delete it on npmjs.com and add it again (user `akerpelm`, repository `halo`, workflow `publish.yml`, no environment, allow `npm publish`).
 2. Run `npm login`, then `npm deprecate halo-ui-react@0.0.0-stage "Placeholder from staged publishing; install halo-ui-react@latest"`.
 3. Test on a real iPhone in Safari (swipe versus scroll, popover placement, typing in a popover with the keyboard open) and in Firefox (no anchor positioning, so the popover's fallback placement; no exit animation). Nothing has been checked on a real device.
 4. Cloudflare AI crawler settings (allow search and agent bots; decide on training bots), Search Console and Bing verification with the sitemap, GitHub topics, description and social preview image.
@@ -159,7 +159,7 @@ Live at haloui.dev, `main` at the latest commit, all checks green.
 
 ## Next for agents, in priority order
 
-1. Once item 1 above is done, prepare 0.2.0: move Unreleased to `## 0.2.0 (date)`, bump the version, run the checks, commit, and ask the owner to push `v0.2.0`.
+1. Once 0.2.0 is `latest` on npm, push `home-concept` to `main`, check the live site, and update this file: the npm version at the top, and Current state.
 2. The rest of the 0.2 plan: drawer handling when the on-screen keyboard opens (`visualViewport`), nested and non-modal drawers, `toast.custom()` and a toast `cancel` button, `halo-ui-react/testing`.
 3. Docs P2: guides (custom content, async and promises, streaming, undo, multiple toasters, a drawer with a form, nested drawers, testing) and reference pages (types, browser support, troubleshooting, the spring engine, a worlds comparison with render cost). Each needs a `routes.ts` entry, a `docPages` entry and an OG image (`pnpm --filter haloui-site og`).
 4. Publish the shadcn registry (`/r/toast.json`, `/r/drawer.json`, and popover and swipe), then submit to the shadcn directory and 21st.dev.

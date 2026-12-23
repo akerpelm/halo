@@ -4,7 +4,7 @@ Written 2026-12-22. This session made Activity useful without a percentage, and 
 
 ## Where it stands
 - Everything is on the `home-concept` branch, pushed to GitHub on 2026-12-23 without a pull request. `main` is unchanged, so haloui.dev still shows the old springs-led site.
-- npm `latest` is 0.1.0, which has no Activity, Popover or Swipe. All of that is under Unreleased in the changelog for 0.2.0.
+- npm `latest` is 0.1.0, which has no Activity, Popover or Swipe. All of that is in 0.2.0, prepared on this branch on 2026-12-23 and not published yet.
 - The pitch is "start it, carry on, Halo speaks up". Most work has no percentage, so the home story shows none. Agent work is a big reason to use it, not the only one.
 - The owner wants this on `main` as soon as it is not blocked (2026-12-23). It is blocked until 0.2.0 is on npm: merging deploys the site, and its home page tells people to `npm i halo-ui-react` for Activity.
 - Checked on 2026-12-23: typecheck clean, 175 library tests, and 193 Chromium tests. Activity's 19 tests passed in Firefox and WebKit before the 2026-12-23 fixes, and were not repeated after them.
@@ -26,14 +26,14 @@ Written 2026-12-22. This session made Activity useful without a percentage, and 
 
 ## Open questions and HUMAN gates
 - Live-model test app: go ahead or not? It was offered on 2026-12-22 and not answered. It needs an API key from the owner and costs a little to run.
-- npm trusted publisher for `halo-ui-react`: only the owner can add it (exact values in `CLAUDE.md`, "Waiting on the owner", item 1). It blocks the 0.2.0 release.
+- The owner pushes the `v0.2.0` tag. The npm trusted publisher is set up, and expires if nothing is published by 2026-12-25 14:21 UTC.
 - Open a pull request for `home-concept`? It would run CI. Merging it deploys the site, so that waits for 0.2.0.
 - Real iPhone and Android checks need the owner's devices.
 - Showing it to about five people who build agents, before or after the release, is the owner's to arrange.
 
 ## Next session (at most 4 items)
 1. Live-model test app, once the owner says yes and supplies a key: a small chat in its own local folder outside this public repo, with one tool that needs approval and one that does not. Done when approve, decline, stop, failure and "Try again" have each been seen working. Read `packages/react/src/activity/chat/use-chat-activity.ts`, `packages/react/src/activity/chat/chat-activity.ts`, `apps/site/src/lib/chat-code.ts`.
-2. Prepare 0.2.0, once the trusted publisher is set up: move Unreleased under `## 0.2.0 (date)`, bump the version, run every check and commit. The owner pushes the tag. Read `packages/react/CHANGELOG.md`, `.github/workflows/publish.yml`.
+2. Once 0.2.0 is `latest` on npm, push `home-concept` to `main` (the owner asked for this on 2026-12-23), then check haloui.dev.
 
 ## Later
 - A `steps` option for jobs with known steps ("2 of 3"). Proposed on 2026-12-22 and put off.
