@@ -25,7 +25,7 @@ packages/react   halo-ui-react, the library (tsup, no runtime dependencies besid
   src/styles.css   the material and all worlds as CSS custom properties
   test/            vitest + jsdom
 apps/site        haloui.dev (Vite, React 19, Tailwind v4)
-  src/sections/    home (activity story, several jobs, agent, position, look, code, components, directions, ideas, next steps) and the playground's five builders
+  src/sections/    home (activity story, several jobs, agent, position, look, code, components, worlds, get started) and the playground's five builders
   src/docs/        docs pages, search, prop tables, the mobile docs menu
   src/components/  capsule-glow (lights the page from the capsule's ring), demo-activity, demo-agent and demo-position (home and the Activity page), drawer-stage, nav, and the rest
   src/lib/         router, settings (world and theme), build config, code highlighting
@@ -45,7 +45,7 @@ pnpm dev         # builds the library, then runs the site with library source al
 pnpm test        # 175 library tests (vitest)
 pnpm typecheck
 pnpm build
-pnpm --filter haloui-site test:e2e   # 190 Playwright checks against a prerendered preview build
+pnpm --filter haloui-site test:e2e   # 193 Playwright checks against a prerendered preview build
 pnpm --filter halo-ui-react size     # after a library build: rewrite sizes.json and the size tables in both READMEs
 pnpm --filter haloui-site og         # regenerate public/og/*.png after changing a route title
 ```
@@ -99,7 +99,7 @@ Bring a library change's behaviour under test: break the code on purpose and con
 - `apps/site/vite.config.ts` aliases `halo-ui-react/*` to library source, and `apps/site/tsconfig.json` `paths` does the same for types. A new or moved library entry needs both, or CI's typecheck (which runs before any build) cannot find it.
 - The domain is `haloui.dev` but the package is `halo-ui-react`. When renaming, never touch `haloui.dev`.
 
-## On the `home-concept` branch (2026-12-22, not pushed)
+## On the `home-concept` branch (pushed 2026-12-23, not merged)
 
 - `halo-ui-react/activity`, its docs page, and a new home page that leads with it. The section below still describes what is live.
 - The home story pins one enlarged capsule and drives a real job from the scroll position (`lib/story-job.ts`). `capsule-glow.tsx` copies the capsule's ring each frame and blurs it, so the page is only lit by what the job is doing. Its height is one screen per chapter.
@@ -122,7 +122,7 @@ Bring a library change's behaviour under test: break the code on purpose and con
 - Halo is for any work still running, and agent work is a big reason to use it, not the only one (owner, 2026-12-22). Keep the hero general. The browser extension and desktop app ideas are off the site.
 - `useChatActivity` reads the AI SDK by shape, so the library has no dependency on it. `ai`, `@ai-sdk/react` and `zod` are dev dependencies: the tests run the real `useChat`. It must never send an answer nobody gave: `ask()` also resolves false when a job goes away.
 - `ask()` favours the confirm button by default. When the options are equal, or the answer approves something an agent will do, use `emphasis: 'none'` so the design does not push people to one answer; `useChatActivity` does this by default.
-- "Where this could go" on the home page lists ideas that do not exist. Keep it labelled that way and without dates.
+- The home page ends once, on "Put your first job on screen." (`get-started.tsx`), and the footer is one row of links on every page. The owner asked for less text (2026-12-22): say each thing once, and keep the ideas list and the toast and drawer setups off the page.
 - Software-rendered Chromium (the Playwright default) draws a sharp ghost of the page near the edges of blurred glass. GPU rendering does not. Do not chase it.
 
 ## Current state (2026-11-25)
@@ -141,7 +141,7 @@ Live at haloui.dev, `main` at the latest commit, all checks green.
 
 - The eyebrow says "An alternative to", not "Drop-in for": the Vaul migration removes Portal and Overlay and renames three props, and some Sonner features have no equivalent (see the Migrate pages).
 - No GitHub star count in the facts strip until it helps rather than hurts.
-- The old flick test was replaced because both sides looked the same on any normal drag. Why springs uses the drawer's default spring (0.5 s, bounce 0.12) and docks at plus or minus 20% of the lane; longer trips or the stiffer toast spring made the two lines look alike again.
+- The old flick test was replaced because both sides looked the same on any normal drag. Why springs uses its own spring (0.5 s, bounce 0.12; the drawer's default is 0.38 s, 0.1) and docks at plus or minus 20% of the lane; longer trips or the stiffer toast spring made the two lines look alike again.
 - Sizes are measured by `packages/react/scripts/size.mjs` (esbuild minify, React external, gzip -9, 1 kB = 1000 bytes). Toast is 8.5 kB, not the 8.4 once typed by hand.
 - The Next.js guide is verified against Next.js 16.4.3: `<Drawer.Root>` in a server component fails the build ("Element type is invalid ... got: undefined") because a namespace cannot cross the `'use client'` boundary. The named drawer parts (`DrawerRoot`, `DrawerTrigger` and so on) do: a server-component `app/page.tsx` rendering them passed `next build` on 16.4.3 against the packed library. Keep both the namespace and the named exports.
 - No popover arrow. One was built as a separate top-layer element (the popup's `backdrop-filter` makes it a backdrop root, so an arrow inside it cannot blur the page) and removed: keeping it in step with the popup's open, close and animation was fragile, and the owner prefers none to a janky one. A correct arrow would have to be part of the popup's own shape. DESIGN.md has the detail.
@@ -160,10 +160,9 @@ Live at haloui.dev, `main` at the latest commit, all checks green.
 ## Next for agents, in priority order
 
 1. Once item 1 above is done, prepare 0.2.0: move Unreleased to `## 0.2.0 (date)`, bump the version, run the checks, commit, and ask the owner to push `v0.2.0`.
-2. Accessibility page: it now covers all five components on `home-concept`; extend "How it is tested" to match.
-3. The rest of the 0.2 plan: drawer handling when the on-screen keyboard opens (`visualViewport`), nested and non-modal drawers, `toast.custom()` and a toast `cancel` button, `halo-ui-react/testing`.
-4. Docs P2: guides (custom content, async and promises, streaming, undo, multiple toasters, a drawer with a form, nested drawers, testing) and reference pages (types, browser support, troubleshooting, the spring engine, a worlds comparison with render cost). Each needs a `routes.ts` entry, a `docPages` entry and an OG image (`pnpm --filter haloui-site og`).
-5. Publish the shadcn registry (`/r/toast.json`, `/r/drawer.json`, and popover and swipe), then submit to the shadcn directory and 21st.dev.
-6. A demo GIF for the README and a short loop of Why springs.
-7. Analytics events need a tool choice first: Cloudflare Web Analytics has no custom events.
-8. Consider trimming the toast bundle.
+2. The rest of the 0.2 plan: drawer handling when the on-screen keyboard opens (`visualViewport`), nested and non-modal drawers, `toast.custom()` and a toast `cancel` button, `halo-ui-react/testing`.
+3. Docs P2: guides (custom content, async and promises, streaming, undo, multiple toasters, a drawer with a form, nested drawers, testing) and reference pages (types, browser support, troubleshooting, the spring engine, a worlds comparison with render cost). Each needs a `routes.ts` entry, a `docPages` entry and an OG image (`pnpm --filter haloui-site og`).
+4. Publish the shadcn registry (`/r/toast.json`, `/r/drawer.json`, and popover and swipe), then submit to the shadcn directory and 21st.dev.
+5. A demo GIF for the README and a short loop of Why springs.
+6. Analytics events need a tool choice first: Cloudflare Web Analytics has no custom events.
+7. Consider trimming the toast bundle.

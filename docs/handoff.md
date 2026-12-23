@@ -3,16 +3,18 @@
 Written 2026-12-22. This session made Activity useful without a percentage, and connected it to common request libraries.
 
 ## Where it stands
-- Everything is on the `home-concept` branch, pushed to GitHub on 2026-12-22 without a pull request. `main` is unchanged, so haloui.dev still shows the old springs-led site.
+- Everything is on the `home-concept` branch, pushed to GitHub on 2026-12-23 without a pull request. `main` is unchanged, so haloui.dev still shows the old springs-led site.
 - npm `latest` is 0.1.0, which has no Activity, Popover or Swipe. All of that is under Unreleased in the changelog for 0.2.0.
 - The pitch is "start it, carry on, Halo speaks up". Most work has no percentage, so the home story shows none. Agent work is a big reason to use it, not the only one.
-- Do not merge to `main` before 0.2.0 is on npm: merging deploys the site, and its home page tells people to `npm i halo-ui-react` for Activity.
-- Checked on 2026-12-22: typecheck clean, 175 library tests, 190 Chromium tests, and Activity's 19 tests in Firefox and WebKit each. The Mac was overloaded, so four Chromium tests timed out in the full run and passed when run alone.
+- The owner wants this on `main` as soon as it is not blocked (2026-12-23). It is blocked until 0.2.0 is on npm: merging deploys the site, and its home page tells people to `npm i halo-ui-react` for Activity.
+- Checked on 2026-12-23: typecheck clean, 175 library tests, and 193 Chromium tests. Activity's 19 tests passed in Firefox and WebKit before the 2026-12-23 fixes, and were not repeated after them.
 
 ## Changed this session
 - `activity.run()` wraps a request: working, done, failed, "Try again" and Cancel. Jobs without a percentage show a travelling light, and elapsed time after five seconds.
 - `packages/react/src/activity/requests/`: `job.receive` (fetch), `job.transfer` (axios, XMLHttpRequest), `connectQueryClient` and `mutationActivity` (TanStack Query).
 - New docs page `/docs/requests`, a new home opening, and matching guidance in `llms.md` and the agent recipe.
+- Site copy cut from 9,243 visible words to about 6,700: one ending on the home page, a one-row footer, and shorter docs and READMEs. Wrong defaults in `llms.md` were corrected.
+- "Clear finished" sits below the Activity list, the docs menus scroll by themselves, and the drawer handle is 44px across on touch screens.
 - Fixed: Cancel was lost after "Try again", playground sliders looked full in Firefox, and Chrome left a gap in the light.
 
 ## Findings
@@ -31,12 +33,10 @@ Written 2026-12-22. This session made Activity useful without a percentage, and 
 
 ## Next session (at most 4 items)
 1. Live-model test app, once the owner says yes and supplies a key: a small chat in its own local folder outside this public repo, with one tool that needs approval and one that does not. Done when approve, decline, stop, failure and "Try again" have each been seen working. Read `packages/react/src/activity/chat/use-chat-activity.ts`, `packages/react/src/activity/chat/chat-activity.ts`, `apps/site/src/lib/chat-code.ts`.
-2. Extend "How it is tested" on the Accessibility page to cover all five components. Done when every statement there matches a test that exists. Read `apps/site/src/docs/pages-guides.tsx`, `apps/site/e2e/a11y.spec.ts`, `apps/site/e2e/keyboard.spec.ts`.
-3. Prepare 0.2.0, once the trusted publisher is set up: move Unreleased under `## 0.2.0 (date)`, bump the version, run every check and commit. The owner pushes the tag. Read `packages/react/CHANGELOG.md`, `.github/workflows/publish.yml`.
+2. Prepare 0.2.0, once the trusted publisher is set up: move Unreleased under `## 0.2.0 (date)`, bump the version, run every check and commit. The owner pushes the tag. Read `packages/react/CHANGELOG.md`, `.github/workflows/publish.yml`.
 
 ## Later
 - A `steps` option for jobs with known steps ("2 of 3"). Proposed on 2026-12-22 and put off.
-- The popover test "stays on screen at 320px" failed once and then passed 20 repeats: it reads the side and the edge light at two moments.
 - Non-modal drawer.
 - Measure Activity's size without `useChatActivity()`.
 - Ready-made connections for other agent tools.

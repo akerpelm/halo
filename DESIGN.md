@@ -281,7 +281,7 @@ Character: quiet controls on the wall, physical glass for the components themsel
 Sticky 64px bar on 72% wall with backdrop blur. Left: the mark (a rounded pane hung from two wire strokes) and the lowercase "halo" wordmark in 19px display semibold; below 360px the wordmark hides and the section links tighten so the header fits at 320px. Centre-left: section links as 14px soft-ink text that darkens to ink on hover, hidden below 768px. Right: the world segmented control and a 36px round theme button with a stroked sun or moon. A skip link slides in on focus.
 
 ### Halo Pane (signature)
-The `.halo-surface` material that toasts, drawers, the hero pane, and samples all share: translucent pane fill, backdrop blur and saturation, the shadow stack, and the coated edge ring whose conic gradient rotates with `--halo-shift` as the pane moves. In Partition the ring becomes one even aluminium hairline and the pane is etched: frosted everywhere except an 84px clear disc that follows the pointer. Toast panes are 368px wide with 14/16px padding, 14px text, a 580-weight title, and a muted description at 0.93em. Drawer sheets are 28px radius, max 640px wide from top or bottom (420px from the sides), with a 40 by 5px grabber inside a 120 by 32px real button.
+The `.halo-surface` material that toasts, drawers, the hero pane, and samples all share: translucent pane fill, backdrop blur and saturation, the shadow stack, and the coated edge ring whose conic gradient rotates with `--halo-shift` as the pane moves. In Partition the ring becomes one even aluminium hairline and the pane is etched: frosted everywhere except an 84px clear disc that follows the pointer. Toast panes are 368px wide with 14/16px padding, 14px text, a 580-weight title, and a muted description at 0.93em. Drawer sheets are 28px radius, max 640px wide from top or bottom (420px from the sides), with a 40 by 5px grabber inside a real button of 120 by 32px (44px across on touch screens).
 
 ### Hanging Pane (removed)
 Until 2026-12-22 the docs opened with a pane hung on simulated steel cables. The owner found it distracting and it pushed the content down. Do not bring it back. Docs pages open with a title, one line, and Copy page.
@@ -350,7 +350,7 @@ The Toaster's `motion` prop picks how toasts arrive and leave. Every style is on
 
 ## Playground as builder
 
-The playground starts from PLAIN: Ink, fade, smooth spring, no icons, timer, or close button, and soft corners. Each choice is shown as a removable layer chip. Every change previews out, then in. Directions load into it as presets.
+The playground starts from PLAIN: Ink, fade, smooth spring, no icons, timer, or close button, and soft corners. Each choice is shown as a removable layer chip. Every change previews out, then in.
 
 - **One world setting.** The builder's world is the site's world (the header Appearance menu). Picking one in either place restyles the whole gallery. The menu lists the nine library worlds, then Midnight under "Written in this site's CSS". Dark-only custom worlds give their panels the site's dark text tokens (`themeFor`).
 - **The fold.** A compact header (h1, one line, the Toast/Drawer toggle) so the stage is in the first viewport. The stage is sticky: beside the controls on desktop, and pinned under the nav as a 168px mini-stage above them on phones. The column is a flex column, not a grid, so the stage can stick across it.
@@ -404,13 +404,13 @@ axe-core (WCAG 2.2 AA plus best practices) passes in light and dark, with toasts
 - The builder previews inside its own stage via a `contained` Toaster, shows four options per group with "N more", and folds Shape, Details, and Stack.
 - "World" is the one name for materials.
 - The wall labels hang on the same rigging as the hero and can be flung.
-- The page closes on a display-size line: "Every animation on this page runs on its own springs."
+- The page closes on one headline, the install command and Get started.
 
 
 ## Docs (/docs)
 
 - **Groups:** the sidebar groups pages by what the reader is doing: Start (Getting started, Next.js), Migrate (from Sonner, from Vaul), Components (Toast, Drawer), Style and motion (Worlds, Motion, Customize), More (Accessibility, For agents). The comparison tables live on the Migrate pages; Toast and Drawer are reference.
-- **Layout:** a three-column reference with the sidebar, a reading column of at most 68ch for prose, and an "On this page" outline at xl. On phones the sidebar becomes one row of page chips, and the site's section row is hidden there so only one row shows.
+- **Layout:** a three-column reference with the sidebar, a reading column of at most 68ch for prose, and an "On this page" outline at xl. Both side menus scroll by themselves when the window is shorter than they are. On phones the sidebar becomes one row of page chips, and the site's section row is hidden there so only one row shows.
 - **Header:** on docs pages it shows only Home / Docs / Playground and a version badge; the sidebar owns docs navigation.
 - **Plain and quick to scan:** each page opens with its title, one line and page actions (Copy page, View as Markdown), then a rule. Prop groups sit in outlined cards. Code is coloured by `lib/highlight.ts`, with four colours that meet AA in both themes.
 - **Props:** one semantic table per group, with explicit ARIA table roles, so it restyles into stacked rows on phones without losing semantics. Every row has a `#prop-*` anchor.
@@ -424,9 +424,9 @@ The front arc of a tilted ring: a crescent that is thick at the front and tapers
 
 ## Information architecture
 
-- **Three surfaces:** Home (`/`, a short showcase: hero with one action, a docs link and a facts strip read from the package; Why springs (one lane with the spring pane and a fixed-curve ghost, and a live speed-over-time graph that shows the spring keeping your speed and bending on a retarget while the curve jumps); four extra toast types; Worlds as one live sample and a switcher; then a closing "Get started" and three doors onward), Docs (`/docs/*`), and Playground (`/playground`).
+- **Three surfaces:** Home (`/`: the scroll story, several jobs at once, agent work, position, look, the code, the other four components, Worlds as one live sample and a switcher, then "Get started"), Docs (`/docs/*`), and Playground (`/playground`).
 - **The header carries only:** the logo (home), Docs, Playground, a site-wide ⌘K search, and one Appearance menu that holds the world and the theme. Section links don't go in the header: Home is a story you scroll, and the docs cover each component.
-- **Wayfinding below the fold:** the footer is a site map (every docs page, Home, Playground, llms.txt), and Home ends on "Where next": the playground, the drawer, and agents. Reference (every toast type, the Sonner and Vaul comparisons, all demo drawers) lives in the docs.
+- **Wayfinding below the fold:** the footer is one row on every page (Docs, Playground, For agents, GitHub, npm), and Home ends on a single "Get started" section. Reference (every toast type, the Sonner and Vaul comparisons, all demo drawers) lives in the docs.
 - **Phones and tablets (below 1024px):** one header row. The docs replace the sidebar with a bar that sticks under the header ("Docs › Page", Contents) and opens a Halo drawer listing every page and this page's sections, so changing page never means scrolling back up.
 
 ## Page transitions
