@@ -8,21 +8,22 @@ export const recipes: ReadonlyArray<{ id: string; title: string; when: string; p
     prompt: () => `Show this app's background work with Halo Activity. Read ${LLMS_URL} first.
 1. npm i halo-ui-react, and import 'halo-ui-react/styles.css' once in the root layout or entry file.
 2. Render <ActivityCapsule /> once near the root, outside the router outlet.
-3. Find the requests that take more than a few seconds and connect each by how it is made: fetch, axios and server actions go inside activity.run(); TanStack Query mutations get meta: mutationActivity({ title, done, failed }) after one connectQueryClient(queryClient). ${LLMS_URL} has the exact code for each. Leave quick requests and queries alone.
-4. Name each job after what is happening. Show a percentage only from real numbers; without one the job shows that it is working. Never invent progress.
+3. Find the requests that take more than a few seconds and connect each one. fetch, axios and server actions go inside activity.run(). TanStack Query mutations get meta: mutationActivity({ title, done, failed }) after one connectQueryClient(queryClient) in the browser, or activity.run() inside mutationFn, never both. Leave quick requests and queries alone.
+4. Name each job after what is happening. Show a percentage only from real numbers. Never invent progress.
 5. Set retry: false on anything that must not run twice, such as payments. In failed, say what stopped in plain words.
-Keep toasts for news that needs no answer.`,
+6. Keep toasts for news that needs no answer.`,
   },
   {
     id: 'recipe-agent',
     title: 'Show an AI agent’s work',
     when: 'Your product runs an agent that searches, uses tools, or needs decisions.',
     prompt: () => `Show this app's AI agent in Halo Activity. Read ${LLMS_URL} first.
-1. Render <ActivityCapsule /> once near the root. If the app uses the AI SDK's useChat(), pass its result to useChatActivity() from 'halo-ui-react/activity', word the approvals with its options, and stop here. Otherwise start one job per run: const job = activity('Searching the web', { onCancel }).
-2. Call job.update('Reading pages') when the agent moves to a new step. Use plain words, not tool names.
-3. When it needs a decision, call await job.ask(question, { detail, confirm, deny, emphasis: 'none' }) and label the buttons with the two choices.
-4. ask() resolves false if the job is cancelled, so abort the agent in onCancel and check the signal before using the answer.
-5. Ask before anything that sends, spends or deletes, and list exactly what will happen in facts: [{ label, value }]. Finish with job.done(title, { action }) that opens the result.`,
+1. npm i halo-ui-react, import 'halo-ui-react/styles.css' once, and render <ActivityCapsule /> once near the root.
+2. If the app uses the AI SDK's useChat(), pass its result to useChatActivity() from 'halo-ui-react/activity', set sendAutomaticallyWhen as ${LLMS_URL} shows, word the approvals with its options, and stop here.
+3. Otherwise start one job per run: const job = activity('Searching the web', { onCancel }). Call job.update('Reading pages') when the agent moves to a new step. Use plain words, not tool names.
+4. When it needs a decision, call await job.ask(question, { detail, confirm, deny, emphasis: 'none' }) and label the buttons with the two choices.
+5. ask() resolves false if the job is cancelled, so abort the agent in onCancel and check the signal before using the answer.
+6. Ask before anything that sends, spends or deletes, and list exactly what will happen in facts: [{ label, value }]. Finish with job.done(title, { action }), where action opens the result. If the run fails, call job.fail(title, { detail, retry }).`,
   },
   {
     id: 'recipe-toasts',
@@ -31,7 +32,7 @@ Keep toasts for news that needs no answer.`,
     prompt: () => `Add Halo toasts to this React app. Read ${LLMS_URL} first.
 1. npm i halo-ui-react, and import 'halo-ui-react/styles.css' once in the root layout or entry file.
 2. Render <Toaster /> once near the root, inside providers and outside the router outlet.
-3. Use toast.success / toast.error / toast.info / toast.warning for outcomes, toast.promise for async work, and toast.update(id, ...) to change a toast in place instead of stacking another.
+3. Use toast.success / toast.error / toast.info / toast.warning for outcomes, toast.promise for async work, and toast.update(id, ...) to change a toast in place.
 4. Give actions as { action: { label, onClick } }.
 Keep messages short: a title, plus a description only when it adds something.`,
   },
@@ -44,7 +45,7 @@ Keep messages short: a title, plus a description only when it adds something.`,
 - toast(), toast.success/error/warning/info/loading, toast.promise, and toast.dismiss keep the same call shapes.
 - <Toaster> props: position, expand, visibleToasts, and closeButton carry over unchanged.
 - richColors becomes intent="tint". toastOptions.classNames becomes classNames on <Toaster>.
-- Remove any custom CSS that overrides Sonner's transform or transition. Halo's motion is springs in JavaScript.
+- Remove custom CSS that overrides Sonner's transform or transition.
 Do not change message text. Run the app and confirm toasts appear, stack, and dismiss.`,
   },
   {
@@ -54,15 +55,15 @@ Do not change message text. Run the app and confirm toasts appear, stack, and di
     prompt: () => `Add a Halo drawer. Read ${LLMS_URL} first.
 Use Drawer.Root > Drawer.Trigger + Drawer.Content > Drawer.Handle, Drawer.Title (required), Drawer.Description, Drawer.Scroll around long content, and Drawer.Close.
 Snap points are viewport fractions or '320px' strings, smallest first. For side panels use side="right" with no snap points.
-Do not add a portal or an overlay component: Drawer.Content is a native <dialog> and handles both.`,
+Do not add a portal or an overlay component: Drawer.Content handles both.`,
   },
   {
     id: 'recipe-vaul',
     title: 'Migrate from Vaul',
     when: 'The app imports from "vaul".',
     prompt: () => `Replace Vaul with Halo's Drawer. Read ${LLMS_URL} first.
-- Change imports from 'vaul' to 'halo-ui-react/drawer'.
-- Delete Drawer.Portal and Drawer.Overlay wrappers. Drawer.Content is a native dialog with its own overlay.
+- Change imports from 'vaul' to 'halo-ui-react/drawer', and add import 'halo-ui-react/styles.css' once.
+- Delete Drawer.Portal and Drawer.Overlay wrappers. Drawer.Content has its own overlay.
 - snapPoints carries over. activeSnapPoint + setActiveSnapPoint become activeSnapPoint + onActiveSnapPointChange.
 - direction becomes side.
 - shouldScaleBackground becomes recess, and the [data-vaul-drawer-wrapper] element gets data-halo-recess instead.
@@ -74,7 +75,7 @@ Do not add a portal or an overlay component: Drawer.Content is a native <dialog>
     when: 'Long-running model output that should show progress.',
     prompt: () => `When the app streams a model reply, show it with toast.stream(source, { title: 'Summarising…', success: 'Summary ready' }).
 The source must be an AsyncIterable<string> or ReadableStream<string> of text chunks. Await the returned promise for the full text.
-Do not also announce the text elsewhere; Halo announces it once, when it finishes.`,
+Do not announce the text elsewhere. Halo announces it once, when it finishes.`,
   },
   {
     id: 'recipe-undo',

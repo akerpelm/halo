@@ -2,17 +2,17 @@ import { CodeBlock } from '../components/code-block';
 import { Link } from '../components/link';
 import { GITHUB_URL } from '../lib/site';
 import type { DocPage } from './pages';
-import { C, H2, H3, List, Note, P } from './prose';
+import { C, H2, List, Note, P } from './prose';
 
 const link = 'text-ink underline decoration-line underline-offset-4 hover:decoration-ink';
 
 export const nextjsPage: DocPage = {
   slug: 'nextjs',
   title: 'Next.js and SSR',
-  lede: 'Halo works in the App Router. The capsule and Toaster go in the root layout, and activity() and toast() run on the client.',
+  lede: 'Halo works in the App Router. Put the capsule and Toaster in the root layout, and call activity() and toast() from client code.',
   sections: [
     { id: 'layout', title: 'The root layout' },
-    { id: 'drawers', title: 'Drawers in server and client components' },
+    { id: 'drawers', title: 'Drawers in server components' },
     { id: 'server-actions', title: 'Toasts after a server action' },
     { id: 'recess', title: 'Pushing the page back' },
     { id: 'theme', title: 'Following your dark mode' },
@@ -21,7 +21,7 @@ export const nextjsPage: DocPage = {
     <>
       <H2 id="layout">The root layout</H2>
       <P>
-        Every Halo module starts with <C>'use client'</C>, so a server component can render <C>{'<ActivityCapsule />'}</C> and <C>{'<Toaster />'}</C> directly. Import the stylesheet once in the same file.
+        A server component can render <C>{'<ActivityCapsule />'}</C> and <C>{'<Toaster />'}</C> directly. Import the stylesheet once, in the same file.
       </P>
       <CodeBlock
         label="app/layout.tsx"
@@ -41,9 +41,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   );
 }`}
       />
-      <H2 id="drawers">Drawers in server and client components</H2>
+      <H2 id="drawers">Drawers in server components</H2>
       <P>
-        Every drawer part is also exported by name. A server component can render the named parts directly, because each one is its own client component.
+        In a server component, use the named parts.
       </P>
       <CodeBlock
         label="app/page.tsx"
@@ -62,36 +62,17 @@ export default function Page() {
   );
 }`}
       />
-      <P>
-        <C>Drawer</C> is a namespace of those parts. A server component can render a client component, but it cannot reach into a client module’s exports, so{' '}
-        <C>{'<Drawer.Root>'}</C> belongs in a file marked <C>'use client'</C>. Pass server data in as props.
-      </P>
       <Note title="Seeing “Element type is invalid … got: undefined”?">
-        That is Next.js rendering <C>{'<Drawer.Root>'}</C> from a server component. Switch to the named parts above, or move the drawer into a client component like
-        the one below. Checked with Next.js 16.4.
+        That is <C>{'<Drawer.Root>'}</C> in a server component. Use the named parts above, or move the drawer into a file marked <C>'use client'</C>, where both forms work. Checked with
+        Next.js 16.4.
       </Note>
-      <CodeBlock
-        label="app/share-sheet.tsx"
-        code={`'use client';
-
-import { Drawer } from 'halo-ui-react/drawer';
-
-export function ShareSheet({ url }: { url: string }) {
-  return (
-    <Drawer.Root snapPoints={[0.45, 0.92]} recess>
-      <Drawer.Trigger>Share</Drawer.Trigger>
-      <Drawer.Content>
-        <Drawer.Handle />
-        <Drawer.Title>Share project</Drawer.Title>
-        <Drawer.Scroll>{url}</Drawer.Scroll>
-      </Drawer.Content>
-    </Drawer.Root>
-  );
-}`}
-      />
       <H2 id="server-actions">Toasts after a server action</H2>
       <P>
-        <C>toast()</C> runs in the browser. Call it from the client code that starts the action, after it resolves, or wrap the action in <C>toast.promise</C>.
+        <C>toast()</C> runs in the browser, so call it from the client code that starts the action. If the action takes more than a few seconds, use{' '}
+        <Link href="/docs/requests#server-actions" className={link}>
+          activity
+        </Link>{' '}
+        instead.
       </P>
       <CodeBlock
         label="app/invite-button.tsx"
@@ -118,12 +99,12 @@ export function InviteButton({ email }: { email: string }) {
       />
       <H2 id="recess">Pushing the page back</H2>
       <P>
-        For <C>recess</C>, put <C>data-halo-recess</C> on the element that wraps your page inside <C>{'<body>'}</C>, as in the layout above. Keep the Toaster outside it.
-        Drawers render in the browser’s top layer, so they stay put while the page moves behind them.
+        If you use the drawer’s <C>recess</C>, put <C>data-halo-recess</C> on the element that wraps your page, as in the layout above. Keep the capsule and Toaster outside it.
       </P>
       <H2 id="theme">Following your dark mode</H2>
       <P>
-        <C>theme</C> defaults to <C>'system'</C>. If your app has its own switch, pass its resolved value to the Toaster and to each Drawer.Root from a client component.
+        Halo follows the system setting by default. If your app has its own switch, pass its resolved value as <C>theme</C>, from a client component. The capsule, popovers, drawers and
+        swipe lists take the same prop.
       </P>
       <CodeBlock
         label="app/toaster.tsx"
@@ -144,15 +125,15 @@ export function Toaster() {
 export const accessibilityPage: DocPage = {
   slug: 'accessibility',
   title: 'Accessibility',
-  lede: 'What each component does for keyboard, screen-reader, and reduced-motion users, and how it is tested.',
+  lede: 'What each component does for people who use a keyboard, a screen reader or reduced motion, and how it is tested.',
   sections: [
     { id: 'activity', title: 'Activity' },
-    { id: 'announcements', title: 'Toast announcements' },
-    { id: 'toast-keyboard', title: 'Toast keyboard' },
-    { id: 'drawer', title: 'Drawer focus and keyboard' },
-    { id: 'popover-swipe', title: 'Popover and swipe actions' },
+    { id: 'toast', title: 'Toast' },
+    { id: 'drawer', title: 'Drawer' },
+    { id: 'popover', title: 'Popover' },
+    { id: 'swipe', title: 'Swipe actions' },
     { id: 'preferences', title: 'Motion, transparency, contrast' },
-    { id: 'targets', title: 'Targets' },
+    { id: 'targets', title: 'Touch targets' },
     { id: 'your-part', title: 'Your part' },
     { id: 'testing', title: 'How it is tested' },
   ],
@@ -166,67 +147,57 @@ export const accessibilityPage: DocPage = {
           </>,
           'A question opens the capsule without moving focus, so it does not interrupt typing.',
           'Starts, questions and results are announced politely, and failures at once. Progress is not announced.',
-          'Dragging has a button beside it: open the list and press Move.',
+          'To move the capsule without dragging, open the list and press Move.',
         ]}
       />
-      <H2 id="announcements">Toast announcements</H2>
-      <List
-        items={[
-          'Each Toaster has two live regions, one polite and one assertive. Every message is announced with its type first, for example “Error: Upload failed”.',
-          <>
-            Errors use the assertive region and interrupt. Set <C>important</C> on any toast to do the same, or turn it off for an error that can wait.
-          </>,
-          <>
-            <C>toast.stream()</C> is announced once, when the text finishes, not word by word. A <C>group</C> of repeats is announced with its count, such as “3 times”.
-          </>,
-          <>
-            Each Toaster is a landmark named by <C>label</C> (default “Notifications”). Give extra toasters their own label.
-          </>,
-        ]}
-      />
-      <H2 id="toast-keyboard">Toast keyboard</H2>
+      <H2 id="toast">Toast</H2>
       <List
         items={[
           <>
-            <C>Alt</C> + <C>T</C> moves focus to the newest toast. Change it with <C>hotkey</C>.
+            <C>Alt</C> + <C>T</C> moves focus to the newest toast. Change it with <C>hotkey</C>. Tab moves through toasts and their buttons.
           </>,
-          'Tab moves through toasts and their buttons.',
           <>
             <C>Esc</C> dismisses the focused toast, and so do <C>Delete</C> and <C>Backspace</C> when the toast itself has focus.
           </>,
-          'Timers pause while the stack is hovered, focused or touched, and while the tab is hidden. A toast tucked behind the deck does not count down.',
-          'Toasts past visibleToasts are inert: they never block clicks on the page or take focus.',
-        ]}
-      />
-      <H2 id="drawer">Drawer focus and keyboard</H2>
-      <List
-        items={[
+          'Timers pause while the stack is hovered, focused or touched, and while the tab is hidden.',
           <>
-            The drawer is a native <C>{'<dialog>'}</C> opened as a modal: the browser traps focus inside it, makes the page behind it inert, and closes it on <C>Esc</C>.
+            Messages are announced with their type first, such as “Error. Upload failed”. Errors interrupt. Use <C>important</C> to change that for one toast.
           </>,
           <>
-            Focus moves into the panel on open, or to an element with <C>autofocus</C> or <C>data-autofocus</C>, and returns to the trigger on close.
+            <C>toast.stream()</C> is announced once, when the text finishes. Repeats in a <C>group</C> are announced with their count.
           </>,
           <>
-            <C>Drawer.Title</C> names the dialog and <C>Drawer.Description</C> describes it. The trigger sets <C>aria-expanded</C> and <C>aria-haspopup</C>.
-          </>,
-          <>
-            <C>Drawer.Handle</C> is a real button. Press it to cycle detents; the arrow keys step toward open or closed.
-          </>,
-          <>
-            With <C>dismissible={'{false}'}</C>, swiping, <C>Esc</C> and the overlay no longer close it. Give the user a button that does.
+            Toasts past <C>visibleToasts</C> never block clicks or take focus.
           </>,
         ]}
       />
-      <H2 id="popover-swipe">Popover and swipe actions</H2>
+      <H2 id="drawer">Drawer</H2>
       <List
         items={[
           <>
-            The popover is a non-modal dialog on the native <C>popover</C> attribute, so the browser handles <C>Esc</C>, outside clicks and returning focus to the trigger.
+            It is a native modal <C>{'<dialog>'}</C>. The browser keeps focus inside, and <C>Esc</C> closes it.
           </>,
-          'Every swipe action is a real button. Tab reaches it without a swipe, and the row slides open to show it.',
           <>
-            Inside <C>Swipe.Group</C>, focus moves to the next row when one is removed, and results are announced politely.
+            Focus moves into the panel, or to an element with <C>autofocus</C> or <C>data-autofocus</C>. It returns to the trigger on close.
+          </>,
+          <>
+            <C>Drawer.Handle</C> is a button. Press it to open to the next snap point, or use the arrow keys to step toward open or closed.
+          </>,
+          <>
+            With <C>dismissible={'{false}'}</C>, swiping, <C>Esc</C> and the overlay no longer close it. Add a button that does.
+          </>,
+        ]}
+      />
+      <H2 id="popover">Popover</H2>
+      <P>
+        It is a non-modal dialog. Focus moves into it on open. <C>Esc</C> or a click outside closes it, and <C>Esc</C> returns focus to the trigger.
+      </P>
+      <H2 id="swipe">Swipe actions</H2>
+      <List
+        items={[
+          'Every action is a button. Tab reaches it without a swipe, and the row slides open to show it.',
+          <>
+            Inside <C>Swipe.Group</C>, focus moves to the next row when the focused one is removed. An action’s <C>announce</C> text is read out politely.
           </>,
         ]}
       />
@@ -234,37 +205,62 @@ export const accessibilityPage: DocPage = {
       <List
         items={[
           <>
-            <C>prefers-reduced-motion</C>: toasts fade instead of moving, whatever <C>motion</C> is set to, and the drawer jumps to its detents. The capsule changes size and place without animating. Every state change still happens.
+            <C>prefers-reduced-motion</C>: toasts and popovers fade. The drawer, the capsule and swipe rows change place without animating.
           </>,
           <>
-            <C>prefers-reduced-transparency</C> and <C>prefers-contrast: more</C>: the frosted surface is replaced by a solid one. Browsers without <C>backdrop-filter</C> get
-            the same solid surface.
+            <C>prefers-reduced-transparency</C> and <C>prefers-contrast: more</C>: the glass becomes solid. Browsers without <C>backdrop-filter</C> get the same solid surface.
           </>,
         ]}
       />
-      <H2 id="targets">Targets</H2>
-      <P>
-        On coarse pointers, toast actions and close buttons get a 44 px hit area without changing how they look. The drawer handle is a 120 × 32 px button around its
-        visible grabber.
-      </P>
+      <H2 id="targets">Touch targets</H2>
+      <P>On touch screens, toast, activity and swipe buttons and the drawer handle respond over an area at least 44 px high, even where they look smaller. On a side drawer, the handle is 44 px wide.</P>
       <H2 id="your-part">Your part</H2>
       <List
         items={[
           'Never put information in a toast that exists nowhere else. Toasts disappear.',
-          'Keep a Drawer.Title in every drawer, even if you hide it visually.',
-          'Do not override transform, opacity or transition on toasts or drawer panels, and leave the reduced-motion, transparency and contrast handling in place.',
+          'Keep a Drawer.Title in every drawer, even if you hide it visually. It names the dialog.',
+          <>
+            Give <C>Popover.Popup</C> an <C>aria-label</C> if it has no title.
+          </>,
+          'Name the item in each swipe action’s label, such as “Archive invoice 1042”.',
+          'Do not override transform, opacity or transition on Halo’s elements, or its reduced-motion, transparency and contrast handling.',
         ]}
       />
       <H2 id="testing">How it is tested</H2>
-      <P>
-        Every pull request runs axe-core (WCAG 2.2 AA and best practices) on the home page, the playground and a docs page in light and dark, a keyboard walk that checks
-        every stop shows a focus ring, and a reduced-motion check, all in Chromium. The library’s tests cover the type labels screen readers hear, keyboard dismissal,
-        inert hidden toasts, and the drawer’s labelling, focus and Escape handling. The suites are in the{' '}
-        <a href={GITHUB_URL} className={link}>
-          repository
-        </a>
-        .
-      </P>
+      <P>Every pull request runs these checks in Chromium:</P>
+      <List
+        items={[
+          'axe-core (WCAG 2.2 AA and best practices) on the home page, the playground, and the Activity, Toast, Popover and Swipe pages, in light and dark. It also runs with an activity question open and with a popover open.',
+          'A Tab walk through the same pages, which checks that every stop shows a focus ring.',
+          'Text contrast on glass, in the nine built-in worlds and one custom world, in light and dark.',
+          'Moving the capsule, opening and closing a popover, and reaching swipe actions, all from the keyboard.',
+          'The capsule opening without animation under reduced motion.',
+        ]}
+      />
+      <P>The library’s own tests run in a simulated browser. They cover:</P>
+      <List
+        items={[
+          <>
+            <strong>Activity:</strong> what is announced, and that a question does not take focus.
+          </>,
+          <>
+            <strong>Toast:</strong> the type label screen readers get, and dismissing with <C>Esc</C>.
+          </>,
+          <>
+            <strong>Drawer:</strong> its name and description, focus on open and close, closing on <C>Esc</C>, and the handle.
+          </>,
+          <>
+            <strong>Popover:</strong> its name, and where focus goes.
+          </>,
+          <>
+            <strong>Swipe:</strong> labelled buttons, what is announced, and focus after a row is removed.
+          </>,
+        ]}
+      />
+      <Note title="Not tested yet">
+        Safari itself, real phones, and anyone using a screen reader. The only browser test that opens a drawer measures its handle. Firefox and WebKit are not part of the automatic checks: only Activity has been run
+        in them, by hand.
+      </Note>
       <Note title="Found a problem?">
         Open an issue on{' '}
         <a href={`${GITHUB_URL}/issues`} className={link}>
@@ -272,18 +268,6 @@ export const accessibilityPage: DocPage = {
         </a>{' '}
         with the browser, the assistive technology, and what you expected to hear or reach. Accessibility bugs are fixed first.
       </Note>
-      <H3>Related</H3>
-      <P>
-        Keyboard and announcement details for each prop are in the{' '}
-        <Link href="/docs/toast" className={link}>
-          Toast
-        </Link>{' '}
-        and{' '}
-        <Link href="/docs/drawer" className={link}>
-          Drawer
-        </Link>{' '}
-        references.
-      </P>
     </>
   ),
 };

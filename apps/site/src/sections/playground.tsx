@@ -13,11 +13,11 @@ type PlaygroundProps = { build: BuildConfig; onBuild: (config: BuildConfig) => v
 type Component = 'activity' | 'toast' | 'drawer' | 'popover' | 'swipe';
 
 const intros: Record<Component, string> = {
-  activity: 'Set its shape, size, colours and corners',
-  toast: 'Start from the plainest toast, layer it up',
-  drawer: 'Pick an edge, detents, and a spring',
-  popover: 'Pick a side, an alignment, and a spring',
-  swipe: 'Pick the action edges, full swipe, and a spring',
+  activity: 'Style the capsule.',
+  toast: 'Start plain and add what you want.',
+  drawer: 'Pick an edge, snap points and a spring.',
+  popover: 'Pick a side and a spring.',
+  swipe: 'Pick which buttons a swipe shows.',
 };
 
 const isPlain = (build: BuildConfig) => JSON.stringify({ ...build, world: PLAIN.world }) === JSON.stringify(PLAIN);
@@ -33,7 +33,7 @@ export function Playground({ build, onBuild }: PlaygroundProps) {
           <h1 id="playground-heading" className="m-0 text-[clamp(1.75rem,3vw,2.25rem)] leading-[1.05] font-semibold tracking-[-0.03em]">
             Playground
           </h1>
-          <p className="m-0 mt-2 text-body text-ink-soft">{intros[component]}, then take the code or an agent prompt.</p>
+          <p className="m-0 mt-2 text-body text-ink-soft">{intros[component]} Then copy the code or a prompt for your agent.</p>
         </div>
         <Segmented
           label="Building"

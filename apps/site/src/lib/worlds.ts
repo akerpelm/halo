@@ -1,19 +1,19 @@
 import type { HaloWorld, HaloWorldName } from 'halo-ui-react';
 
 export const worlds: ReadonlyArray<{ value: HaloWorld; name: string; line: string }> = [
-  { value: 'dichroic', name: 'Dichroic', line: 'A clear pane with a coated edge whose hue shifts as it moves. It throws cyan, magenta, and amber light on what sits behind it.' },
-  { value: 'partition', name: 'Partition', line: 'Acid-etched glass with an aluminium hairline and no hue. Content behind it softens into silhouette. Suits dense, serious tools.' },
-  { value: 'smoked', name: 'Smoked', line: 'Bronze-tinted glass that stays dark on any page. For media, night modes, and anything that sits over imagery.' },
-  { value: 'vapor', name: 'Vapor', line: 'Breath on cold glass: the most diffuse world, with an edge you can barely see. For calm, airy products.' },
-  { value: 'crystal', name: 'Crystal', line: 'Clear and bevelled, with a pale prismatic edge and little blur, so the page stays readable behind it.' },
-  { value: 'ink', name: 'Ink', line: 'Solid and crisp, with no blur at all. The cheapest to render, for dense tools and low-power devices.' },
-  { value: 'opal', name: 'Opal', line: 'A milky pane whose whole surface turns iridescent as it moves, not just the edge.' },
-  { value: 'mercury', name: 'Mercury', line: 'Liquid metal: a chrome edge whose highlight slides across it as the pane moves.' },
-  { value: 'vellum', name: 'Vellum', line: 'Matte drafting film. Barely diffused, very crisp, with a printed rule inset from the edge.' },
+  { value: 'dichroic', name: 'Dichroic', line: 'Clear glass with a coloured edge that shifts as it moves.' },
+  { value: 'partition', name: 'Partition', line: 'Etched glass with a thin grey edge and no colour. Suits dense tools.' },
+  { value: 'smoked', name: 'Smoked', line: 'Bronze glass that stays dark on any page. Suits photos and video.' },
+  { value: 'vapor', name: 'Vapor', line: 'The most blurred, with an edge you can barely see.' },
+  { value: 'crystal', name: 'Crystal', line: 'Clear glass with a pale edge and little blur.' },
+  { value: 'ink', name: 'Ink', line: 'Solid, with no blur. The cheapest to render.' },
+  { value: 'opal', name: 'Opal', line: 'Milky glass whose whole surface changes colour as it moves.' },
+  { value: 'mercury', name: 'Mercury', line: 'A chrome edge with a highlight that slides as it moves.' },
+  { value: 'vellum', name: 'Vellum', line: 'Matte film with a thin line printed inside the edge.' },
 ];
 
 export const customWorlds: ReadonlyArray<{ value: string; name: string; line: string }> = [
-  { value: 'midnight', name: 'Midnight', line: 'Example: a world written in this site’s CSS. The library has never heard of it.' },
+  { value: 'midnight', name: 'Midnight', line: 'An example written in this site’s CSS. It is not in the library.' },
 ];
 
 export const allWorlds = [...worlds, ...customWorlds];

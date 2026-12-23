@@ -74,12 +74,12 @@ export const coats: Record<Exclude<CoatName, 'material'>, { name: string; colors
 };
 
 export const motions: ReadonlyArray<{ value: ToastMotion; name: string; line: string }> = [
-  { value: 'fade', name: 'Fade', line: 'Opacity only. The baseline.' },
+  { value: 'fade', name: 'Fade', line: 'Fades in place.' },
   { value: 'rise', name: 'Rise', line: 'Lifts in from the edge.' },
-  { value: 'drop', name: 'Drop', line: 'Falls from above and lands.' },
+  { value: 'drop', name: 'Drop', line: 'Falls in and lands.' },
   { value: 'hinge', name: 'Hinge', line: 'Swings down like a hung sign.' },
-  { value: 'focus', name: 'Focus', line: 'Pulls in from a blur.' },
-  { value: 'bloom', name: 'Bloom', line: 'Grows out of a capsule.' },
+  { value: 'focus', name: 'Focus', line: 'Sharpens from a blur.' },
+  { value: 'bloom', name: 'Bloom', line: 'Grows from a small pill.' },
 ];
 
 export const springChoices: ReadonlyArray<{ value: SpringPresetName; name: string }> = [
@@ -104,14 +104,14 @@ export function layers(config: BuildConfig, worldName: (w: HaloWorldName) => str
   if (config.world !== PLAIN.world) list.push({ key: 'world', label: `${worldName(config.world)} glass` });
   if (config.motion !== PLAIN.motion) list.push({ key: 'motion', label: `${motions.find((m) => m.value === config.motion)?.name} entrance` });
   if (!sameSpring(config.spring, PLAIN.spring)) list.push({ key: 'spring', label: `${springName(config.spring)} spring` });
-  if (config.coat !== PLAIN.coat) list.push({ key: 'coat', label: `${coats[config.coat as Exclude<CoatName, 'material'>].name} coat` });
-  if (config.intent) list.push({ key: 'intent', label: `${config.intent[0]?.toUpperCase()}${config.intent.slice(1)} intent` });
+  if (config.coat !== PLAIN.coat) list.push({ key: 'coat', label: `${coats[config.coat as Exclude<CoatName, 'material'>].name} colours` });
+  if (config.intent) list.push({ key: 'intent', label: `${config.intent[0]?.toUpperCase()}${config.intent.slice(1)} by type` });
   if (config.icons) list.push({ key: 'icons', label: 'Icons' });
   if (config.timer) list.push({ key: 'timer', label: `${config.timer === 'icon' ? 'Icon' : config.timer === 'close' ? 'Close' : 'Edge'} timer` });
   if (config.closeButton) list.push({ key: 'closeButton', label: 'Close button' });
   if (config.radius !== PLAIN.radius) list.push({ key: 'radius', label: `${config.radius[0]?.toUpperCase()}${config.radius.slice(1)} corners` });
-  if (config.density !== PLAIN.density) list.push({ key: 'density', label: `${config.density[0]?.toUpperCase()}${config.density.slice(1)}` });
-  if (config.expand) list.push({ key: 'expand', label: 'Always fanned' });
+  if (config.density !== PLAIN.density) list.push({ key: 'density', label: `${config.density[0]?.toUpperCase()}${config.density.slice(1)} density` });
+  if (config.expand) list.push({ key: 'expand', label: 'Always spread out' });
   return list;
 }
 

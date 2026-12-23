@@ -6,7 +6,7 @@ export function PositionSection() {
     <Section
       id="position"
       title="Put it where it fits"
-      lede="Six places, by drag, flick or keyboard. You choose the first one, which ones are allowed, and whether to remember where someone left it."
+      lede="People can move it to any of six places. You choose where it starts and which places are allowed."
       wide
     >
       <DemoPosition />

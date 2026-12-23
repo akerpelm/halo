@@ -59,7 +59,7 @@ export function PlacementPopovers() {
         <Popover.Root key={side} side={side} world={world} theme={theme}>
           <Popover.Trigger className={buttonClass({ tone: 'outline', size: 'sm' })}>{label}</Popover.Trigger>
           <Popover.Popup aria-label={`Placed ${label.toLowerCase()}`} className="w-[220px] text-ui">
-            The light gathers on the edge that faces the button. If there is no room, the popover flips and the light follows it.
+            If there is no room on this side, it opens on the other.
           </Popover.Popup>
         </Popover.Root>
       ))}

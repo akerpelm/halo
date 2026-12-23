@@ -73,17 +73,17 @@ export function ActivityStory() {
         </div>
       </div>
 
-      <StoryChapter title="Nobody has to wait for it." body="One quiet line says what the job is doing now, on whatever page they are on.">
+      <StoryChapter title="Nobody has to wait for it." body="One line says what the job is doing, whatever page they are on.">
         job.update('Writing 3 reminders')
       </StoryChapter>
       <StoryChapter tall title="When it needs an answer, it asks." body="The job waits. Your code gets true or false.">
         const ok = await job.ask('Send reminders?'){' '}
         <span className={answer === 'waiting' ? 'text-ink-faint' : 'font-bold'}>{answer === 'waiting' ? '// waiting for you' : `// ${answer}`}</span>
       </StoryChapter>
-      <StoryChapter tall title="When something breaks, it says how to fix it." body="The reason and the button, in the same place.">
+      <StoryChapter tall title="When something breaks, it says how to fix it." body="The reason and a retry button, together.">
         job.fail('1 of 3 emails bounced', {'{ retry }'})
       </StoryChapter>
-      <StoryChapter title="Finished while they were away?" body="The result stays until someone has seen it and cleared it.">
+      <StoryChapter title="Finished while they were away?" body="The result stays until they clear it.">
         job.done('3 reminders sent')
       </StoryChapter>
     </section>

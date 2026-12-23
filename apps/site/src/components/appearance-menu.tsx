@@ -70,7 +70,7 @@ export function AppearanceMenu() {
             <div className="grid grid-cols-3 gap-1.5">
               {worlds.map(option)}
             </div>
-            <p className="m-0 mt-3 mb-1.5 text-caption text-[var(--halo-fg-muted)]">Written in this site’s CSS</p>
+            <p className="m-0 mt-3 mb-1.5 text-caption text-[var(--halo-fg-muted)]">This site’s own</p>
             <div className="grid grid-cols-3 gap-1.5">
               {customWorlds.map(option)}
             </div>

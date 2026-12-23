@@ -15,7 +15,7 @@ const pieces: ReadonlyArray<Piece> = [
   {
     title: 'Toast',
     size: sizes.toast,
-    body: 'For news that needs no answer. It takes Sonner’s calls, stacks as a deck, and leaves when you fling it.',
+    body: 'Short messages that need no answer, with Sonner-style calls.',
     href: '/docs/toast',
     demo: (
       <Button size="sm" onClick={(event) => fireNextDemo(event.currentTarget)}>
@@ -26,21 +26,21 @@ const pieces: ReadonlyArray<Piece> = [
   {
     title: 'Drawer',
     size: sizes.drawer,
-    body: 'A sheet from any edge on the native dialog. Flick it and it lands on the detent your momentum was heading for.',
+    body: 'A sheet from any edge. Drag it, flick it, or stop it partway.',
     href: '/docs/drawer',
     demo: <DemoDrawer trigger="Open the drawer" size="sm" />,
   },
   {
     title: 'Popover',
     size: sizes.popover,
-    body: 'On the native popover API and CSS anchor positioning. It grows out of its trigger, and the light gathers on the edge that faces it.',
+    body: 'A small panel that opens from the button you press.',
     href: '/docs/popover',
     demo: <DemoPopover trigger="Share" size="sm" />,
   },
   {
     title: 'Swipe actions',
     size: sizes.swipe,
-    body: 'Rows that slide to uncover real buttons. A full flick runs the action; Tab reaches the same buttons without a swipe.',
+    body: 'Swipe a row to reveal its buttons. Tab reaches them too.',
     href: '/docs/swipe',
     demo: <DemoSwipe />,
     tall: true,
@@ -52,7 +52,7 @@ export function ComponentsSection() {
     <Section
       id="components"
       title="Also in Halo"
-      lede="Four more components in the same glass. Each has its own import, so you only ship what you use."
+      lede="Four more components in the same glass. Import only the ones you use."
       wide
     >
       <ul className="m-0 grid list-none gap-x-12 gap-y-12 p-0 lg:grid-cols-2">

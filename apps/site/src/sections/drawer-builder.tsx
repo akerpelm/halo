@@ -29,7 +29,7 @@ export function DrawerBuilder({ output, onOutput }: { output: BuilderOutputKind;
           ]}
         />
         <Segmented
-          label="Detents"
+          label="Snap points"
           value={config.snapPoints}
           onChange={(snapPoints) => set({ snapPoints })}
           options={[

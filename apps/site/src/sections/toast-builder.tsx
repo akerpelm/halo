@@ -208,10 +208,10 @@ export function ToastBuilder({ config, onChange, output, onOutput }: ToastBuilde
       <div className="flex flex-wrap items-center gap-2 border-b border-line p-5" aria-live="polite">
         <p className="m-0 mr-2 text-ui text-ink">
           {added.length === 0 ? (
-            <span>A plain toast. Add a layer below.</span>
+            <span>A plain toast. Add to it below.</span>
           ) : (
             <span>
-              <span className="font-semibold tabular-nums">{added.length}</span> {added.length === 1 ? 'layer' : 'layers'} on a plain toast
+              <span className="font-semibold tabular-nums">{added.length}</span> {added.length === 1 ? 'change' : 'changes'} to a plain toast
             </span>
           )}
         </p>
@@ -246,7 +246,7 @@ export function ToastBuilder({ config, onChange, output, onOutput }: ToastBuilde
       </div>
 
       <div className="flex flex-col lg:grid lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
-        <form className="grid content-start gap-6 border-line p-5 max-lg:border-b lg:border-r" onSubmit={(event) => event.preventDefault()} aria-label="Toast layers">
+        <form className="grid content-start gap-6 border-line p-5 max-lg:border-b lg:border-r" onSubmit={(event) => event.preventDefault()} aria-label="Toast settings">
           <Group title="World">
             <Shortlist
               className="grid grid-cols-2 gap-2 sm:grid-cols-4"
@@ -259,7 +259,7 @@ export function ToastBuilder({ config, onChange, output, onOutput }: ToastBuilde
                   </span>
                   <span className="grid text-label leading-tight font-medium text-ink">
                     {w.name}
-                    {customWorlds.some((c) => c.value === w.value) && <span className="text-caption font-normal whitespace-nowrap text-ink-faint">Example: your CSS</span>}
+                    {customWorlds.some((c) => c.value === w.value) && <span className="text-caption font-normal whitespace-nowrap text-ink-faint">This site’s own</span>}
                   </span>
                 </button>
               )}
@@ -280,7 +280,7 @@ export function ToastBuilder({ config, onChange, output, onOutput }: ToastBuilde
             />
           </Group>
 
-          <Group title="Spring" note="Drives every move: entering, stacking, and springing back after a swipe. Each pick plays on the track.">
+          <Group title="Spring" note="How every move feels. Pick one to see it play.">
             <SpringPreview spring={config.spring} />
             <Shortlist
               className="grid grid-cols-4 gap-2"
@@ -319,7 +319,7 @@ export function ToastBuilder({ config, onChange, output, onOutput }: ToastBuilde
             </details>
           </Group>
 
-          <Group title="Colour" note="Coat colours paint the Dichroic edge, so picking one switches the world to Dichroic.">
+          <Group title="Colour" note="Picking a palette switches the world to Dichroic.">
             <Shortlist
               className="grid grid-cols-2 gap-2"
               items={['material', ...Object.keys(coats)] as CoatName[]}
@@ -340,7 +340,7 @@ export function ToastBuilder({ config, onChange, output, onOutput }: ToastBuilde
               )}
             />
             <Segmented
-              label="Intent: show the type in colour"
+              label="Colour by type"
               value={config.intent || 'off'}
               onChange={(value) => set({ intent: value === 'off' ? false : value })}
               options={[
@@ -414,12 +414,12 @@ export function ToastBuilder({ config, onChange, output, onOutput }: ToastBuilde
               format={(v) => `${(v / 1000).toFixed(1)} s`}
               onChange={(duration) => set({ duration })}
             />
-            <Toggle label="Always fanned out" checked={config.expand} onChange={(expand) => set({ expand })} />
+            <Toggle label="Always spread out" checked={config.expand} onChange={(expand) => set({ expand })} />
           </Fold>
         </form>
 
         <div className="min-w-0 max-lg:contents lg:flex lg:flex-col lg:gap-5 lg:p-5">
-          <div ref={stageRef} data-world={config.world} className="sticky top-16 z-10 h-[300px] overflow-hidden rounded-2xl bg-wall-deep max-lg:order-first max-lg:m-3 max-lg:h-[168px] lg:top-[76px] lg:shadow-[0_0_0_12px_var(--wall)]" aria-label="Preview stage" role="region">
+          <div ref={stageRef} data-world={config.world} className="sticky top-16 z-10 h-[300px] overflow-hidden rounded-2xl bg-wall-deep max-lg:order-first max-lg:m-3 max-lg:h-[168px] lg:top-[76px] lg:shadow-[0_0_0_12px_var(--wall)]" aria-label="Toast preview" role="region">
             <span aria-hidden className="cast absolute inset-x-[10%] bottom-[-30%] h-[70%]">
               <span className="pool top-0 left-0 h-full w-[55%] bg-coat-a" />
               <span className="pool top-[10%] right-0 h-full w-[50%] bg-coat-b" />
@@ -428,7 +428,7 @@ export function ToastBuilder({ config, onChange, output, onOutput }: ToastBuilde
           </div>
           <div className="grid gap-5 max-lg:p-5">
           <div>
-            <p className="m-0 mb-3 text-label text-ink-soft">Every change fires a preview. Or fire your own:</p>
+            <p className="m-0 mb-3 text-label text-ink-soft">Changes preview on their own. Or try one:</p>
             <div className="flex flex-wrap gap-2">
               <Button tone="primary" size="sm" onClick={() => playgroundDemos.success()}>
                 Success
@@ -443,7 +443,7 @@ export function ToastBuilder({ config, onChange, output, onOutput }: ToastBuilde
                 size="sm"
                 onClick={() => [playgroundDemos.default, playgroundDemos.info, playgroundDemos.warning, playgroundDemos.success].forEach((fire, i) => window.setTimeout(fire, i * 140))}
               >
-                Burst of four
+                Four at once
               </Button>
 
             </div>

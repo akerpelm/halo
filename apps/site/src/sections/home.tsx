@@ -1,16 +1,14 @@
-import type { BuildConfig } from '../lib/build';
 import { ActivityCodeSection } from './activity-code-section';
 import { ActivitySection } from './activity-section';
 import { ActivityStory } from './activity-story';
 import { AgentSection } from './agent-section';
 import { ComponentsSection } from './components-section';
-import { Directions } from './directions';
-import { FutureSection } from './future-section';
+import { GetStarted } from './get-started';
 import { LookSection } from './look-section';
-import { NextSteps } from './next-steps';
 import { PositionSection } from './position-section';
+import { WorldsSection } from './worlds-section';
 
-export function Home({ onOpenToast }: { onOpenToast: (config: BuildConfig) => void }) {
+export function Home() {
   return (
     <div>
       <ActivityStory />
@@ -20,9 +18,8 @@ export function Home({ onOpenToast }: { onOpenToast: (config: BuildConfig) => vo
       <LookSection />
       <ActivityCodeSection />
       <ComponentsSection />
-      <Directions onOpenToast={onOpenToast} />
-      <FutureSection />
-      <NextSteps />
+      <WorldsSection />
+      <GetStarted />
     </div>
   );
 }

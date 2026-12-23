@@ -21,8 +21,8 @@ export function SwipeBuilder({ output, onOutput }: { output: BuilderOutputKind; 
           value={config.actions}
           onChange={(actions) => set({ actions })}
           options={[
-            { value: 'end', label: 'Trailing' },
-            { value: 'start', label: 'Leading' },
+            { value: 'end', label: 'End' },
+            { value: 'start', label: 'Start' },
             { value: 'both', label: 'Both' },
           ]}
         />

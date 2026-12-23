@@ -51,7 +51,7 @@ export function App({ serverPath = '/' }: { serverPath?: string }) {
         <main id="main">
           {surface === 'home' && (
             <SurfaceTransition>
-              <Home onOpenToast={setBuild} />
+              <Home />
             </SurfaceTransition>
           )}
           {surface === 'docs' && docsSlug && (

@@ -1,11 +1,11 @@
 import { CodeBlock } from '../components/code-block';
+import { Link } from '../components/link';
 import { Section } from '../components/section';
 
 const details = [
-  ['It never takes the keyboard', 'A question can open while someone is typing. Focus stays where it was.'],
-  ['Alt+J goes straight to it', 'Escape or “Later” puts it aside, and the capsule keeps a Review button.'],
-  ['A retry still returns the result', 'If the first try fails and the second works, your await gets the report.'],
-  ['Screen readers hear what matters', 'Starts, questions, failures and results are announced. Progress is not.'],
+  ['It leaves focus alone', 'A question can open while someone is typing.'],
+  ['A retry still returns the result', 'If the second try works, your await gets the report.'],
+  ['Screen readers hear what matters', 'Starts, questions, failures and results. Progress stays silent.'],
 ] as const;
 
 const code = `import { ActivityCapsule, activity } from 'halo-ui-react/activity';
@@ -25,13 +25,17 @@ export function ActivityCodeSection() {
       title="One call, from anywhere"
       lede={
         <>
-          Render <code className="text-[0.92em] whitespace-nowrap">{'<ActivityCapsule />'}</code> once. Then wrap any request in <code className="text-[0.92em] whitespace-nowrap">activity.run()</code>. It
-          shows the work, says how it ended, and adds Cancel and “Try again”.
+          <p className="m-0">
+            Render the capsule once, then wrap any request in <code className="text-[0.92em] whitespace-nowrap">activity.run()</code>. Cancel and “Try again” are built in.
+          </p>
+          <Link href="/docs/requests" className="mt-4 inline-block text-ink underline decoration-line underline-offset-4 hover:decoration-ink">
+            Connect fetch, axios or TanStack Query
+          </Link>
         </>
       }
     >
       <CodeBlock label="export.tsx" code={code} />
-      <dl className="m-0 mt-12 grid gap-x-8 gap-y-6 sm:grid-cols-2">
+      <dl className="m-0 mt-12 grid gap-x-8 gap-y-6 md:grid-cols-3">
         {details.map(([term, detail]) => (
           <div key={term} className="border-t border-line pt-4">
             <dt className="font-display text-title font-semibold tracking-[-0.015em]">{term}</dt>

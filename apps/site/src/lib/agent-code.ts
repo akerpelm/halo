@@ -10,7 +10,9 @@ for await (const step of agent.run(prompt, controller.signal)) {
     job.progress(step.read / step.total);
   }
   if (step.type === 'open question') {
-    agent.reply(await job.askText(step.text));
+    const reply = await job.askText(step.text);
+    if (reply === null) break;
+    agent.reply(reply);
   }
   if (step.type === 'choice') {
     const [first, second] = step.choices;

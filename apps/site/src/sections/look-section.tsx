@@ -14,7 +14,7 @@ export function LookSection() {
     <Section
       id="look"
       title="Make it look like yours"
-      lede="Pill or circle, any size, colour, corner or font. Change every word and icon, or draw the inside yourself."
+      lede="Change its shape, colours, font, words and icons, or draw the inside yourself."
       wide
     >
       <LookStage look={preset.look} world={preset.world} label="Look preview" className="min-h-[500px] sm:min-h-[380px]">

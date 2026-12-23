@@ -35,13 +35,6 @@ export function createDemos(toasterId?: string) {
       toast.update(id, 'Export ready', { ...on, from, type: 'success', description: 'project-assets.zip · 14.2 MB' });
     }, 900);
   },
-  long: (from?: Element) =>
-    toast('Comment from Ines', {
-      ...on,
-      from,
-      description:
-        'I moved the onboarding copy into the shared doc and left notes on the two screens that still use the old pricing table. Can you take a look before Thursday?',
-    }),
   };
   return {
     ...demos,
@@ -73,8 +66,8 @@ async function* reply() {
 }
 
 export const newDemos = {
-  launch: (from: Element) => toast.success('Saved', { from, description: 'It flew out of the button you pressed.' }),
+  launch: (from: Element) => toast.success('Saved', { from, description: 'It came from the button you pressed.' }),
   stream: () => toast.stream(reply(), { title: 'Summarising the thread…', success: 'Thread summary' }),
   undo: () => toast.undo('Conversation archived', { onUndo: () => toast('Conversation restored') }),
-  group: () => toast.success('File uploaded', { group: 'uploads', description: 'Press again: repeats count up instead of stacking.' }),
+  group: () => toast.success('File uploaded', { group: 'uploads', description: 'Press again and the count goes up.' }),
 };

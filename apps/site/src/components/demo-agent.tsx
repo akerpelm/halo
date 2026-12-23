@@ -39,7 +39,7 @@ export function DemoAgent() {
   return (
     <div ref={stageRef} className="relative min-h-[660px] overflow-hidden rounded-[28px] bg-wall-deep/40 px-4 py-5 shadow-[inset_0_0_0_1px_var(--line)] sm:min-h-[620px] sm:px-7 sm:py-6">
       <div className="flex items-center justify-between gap-3">
-        <p className="m-0 text-label font-medium text-ink-soft">Your app, with an agent in it</p>
+        <p className="m-0 text-label font-medium text-ink-soft">Your app</p>
         <Button size="sm" disabled={working} onClick={() => setVisit((count) => count + 1)}>
           Run it again
         </Button>

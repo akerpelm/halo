@@ -1,23 +1,23 @@
 import { CodeBlock } from '../components/code-block';
 import { DemoPopover, PlacementPopovers } from '../components/demo-popover';
 import { SwipePlayground } from '../components/demo-swipe';
-import { sizes } from '../lib/package-facts';
 import { popoverParts, popoverRootProps, swipeGroupProps, swipeParts } from './api';
 import type { DocPage } from './pages';
 import { Plaque } from './plaque';
 import { PropTable } from './prop-table';
-import { C, H2, List, Note, P } from './prose';
+import { C, H2, List, P } from './prose';
 
 export const popoverPage: DocPage = {
   slug: 'popover',
   title: 'Popover',
-  lede: 'A non-modal popover on the native popover API. The browser places it, closes it, and returns focus; Halo grows it out of the trigger and lights the edge that faces it.',
+  lede: 'A small panel that grows out of the button that opens it. The page behind it stays usable.',
   sections: [
     { id: 'anatomy', title: 'Anatomy' },
     { id: 'root', title: 'Root props' },
     { id: 'parts', title: 'Parts' },
-    { id: 'placement', title: 'Placement and light' },
-    { id: 'platform', title: 'What the browser does' },
+    { id: 'placement', title: 'Placement' },
+    { id: 'platform', title: 'Closing and focus' },
+    { id: 'support', title: 'Browser support' },
   ],
   body: () => (
     <>
@@ -39,9 +39,6 @@ export const popoverPage: DocPage = {
       <div className="my-4">
         <DemoPopover trigger="Share" />
       </div>
-      <P>
-        Popover is {sizes.popover} kB min+gzip, and needs no positioning library.
-      </P>
       <H2 id="root">Root props</H2>
       <Plaque id="popover-root" title="Popover.Root" count={popoverRootProps.length}>
         <PropTable rows={popoverRootProps} caption="Popover.Root props" />
@@ -50,44 +47,32 @@ export const popoverPage: DocPage = {
       <Plaque id="popover-parts" title="Parts">
         <PropTable rows={popoverParts} caption="Popover parts" nameLabel="Part" />
       </Plaque>
-      <H2 id="placement">Placement and light</H2>
+      <H2 id="placement">Placement</H2>
       <P>
-        The popover starts at the size and place of its trigger and grows into position on a spring, with its contents fading in once the glass is mostly open. There is no arrow. The coat ring runs all the way round, and its gradient radiates from the point where the popover meets the trigger, so the light shows where it attaches.
+        Pick a <C>side</C> and an <C>align</C>. The popover flips to the opposite side when there is no room, and follows its trigger as the page scrolls. There is no arrow: the light
+        on the edge marks where it attaches.
       </P>
       <div className="my-4">
         <PlacementPopovers />
       </div>
-      <P>
-        CSS anchor positioning keeps it next to the trigger as the page scrolls, and flips it when there is no room. In browsers without anchor positioning, Halo measures and places it instead.
-      </P>
-      <H2 id="platform">What the browser does</H2>
+      <H2 id="platform">Closing and focus</H2>
       <List
         items={[
           <>
-            <strong>Top layer.</strong> No portal, no z-index. It renders above everything wherever it sits in your tree.
+            <C>Esc</C>, a click outside, the trigger, or opening another popover closes it. A popover opened from inside another keeps its parent open.
           </>,
+          'It also closes when its trigger scrolls out of view or behind something, such as a sticky header, unless someone is typing in it.',
+          'Opening moves focus inside. Closing returns it to the trigger if it was inside.',
           <>
-            <strong>Closing.</strong> Esc and a click outside close it. So does the trigger, and opening another popover.
+            Give every popover a name: a <C>Popover.Title</C>, or an <C>aria-label</C> on the popup.
           </>,
-          <>
-            <strong>Focus.</strong> Opening moves focus inside, as a non-modal dialog should. Closing returns focus to the trigger if it was inside. Tab moves through the popover right after the trigger.
-          </>,
-          <>
-            <strong>Nesting.</strong> A trigger inside a popover opens a child that stays open with its parent.
-          </>,
-          <>
-            <strong>Scrolling away.</strong> The popover follows its trigger as the page scrolls. Once the trigger scrolls out of view or under something that covers it, like a sticky header, the popover closes back into it, and focus goes to the trigger without moving the page. This is Halo's part; the browser would leave it floating.
-          </>,
+          'It opens above everything, so it needs no portal or z-index.',
         ]}
       />
-      <Note title="Name it">
-        The popover attribute gives no role or name. Halo adds <C>role="dialog"</C>; you name it with <C>Popover.Title</C>, or an <C>aria-label</C> on the popup.
-      </Note>
+      <H2 id="support">Browser support</H2>
       <P>
-        Closing plays its exit where the browser supports animating out of the top layer (the CSS <C>overlay</C> property). Elsewhere it closes at once.
-      </P>
-      <P>
-        It needs the native popover API: Chrome and Edge 114, Firefox 125, Safari 17 and later. In older browsers the popup stays hidden and the trigger does nothing, so offer another path to anything important inside it.
+        Popover needs Chrome or Edge 114, Firefox 125, or Safari 17. In older browsers the trigger does nothing, so offer another way to anything important inside. Some newer browsers
+        close it without the exit animation.
       </P>
     </>
   ),
@@ -96,14 +81,14 @@ export const popoverPage: DocPage = {
 export const swipePage: DocPage = {
   slug: 'swipe',
   title: 'Swipe actions',
-  lede: 'Swipe a row to uncover its actions, or all the way to run one. The row is glass, so the actions sharpen into view as it moves off them.',
+  lede: 'Swipe a row to show its actions, or all the way to run one. Every action is also a button.',
   sections: [
     { id: 'anatomy', title: 'Anatomy' },
-    { id: 'release', title: 'How a release is decided' },
+    { id: 'release', title: 'What a swipe does' },
     { id: 'group', title: 'Group props' },
     { id: 'parts', title: 'Parts' },
     { id: 'undo', title: 'Undo with a toast' },
-    { id: 'access', title: 'Without a swipe' },
+    { id: 'access', title: 'Keyboard and screen readers' },
   ],
   body: () => (
     <>
@@ -131,27 +116,17 @@ export const swipePage: DocPage = {
       <div className="my-6 max-w-[440px]">
         <SwipePlayground />
       </div>
-      <P>
-        Swipe is {sizes.swipe} kB min+gzip.
-      </P>
-      <H2 id="release">How a release is decided</H2>
+      <H2 id="release">What a swipe does</H2>
       <List
         items={[
+          'A swipe or flick opens the row and shows its actions. A short one slides it closed again.',
           <>
-            <strong>Open.</strong> If your flick would coast at least halfway across the actions, the row opens to show them, carrying your speed into the spring.
+            Keep swiping past the actions to run the one marked <C>commit</C>. The edge lights up when letting go will run it. A flick on a closed row only opens it.
           </>,
           <>
-            <strong>Run.</strong> If the row already shows its actions and your flick would carry it past the commit point, the commit action runs. Past that point the edge lights up and the action grows, and phones get a short vibration.
+            With <C>fullSwipe={'{false}'}</C>, a swipe never runs an action. Use it when a mistake would be costly.
           </>,
-          <>
-            <strong>Stop at the buttons.</strong> With <C>fullSwipe={'{false}'}</C> on the Group or a Root, a swipe always rests with the actions showing, however far it goes. The commit action keeps its emphasis but needs a tap. Use it when choosing matters more than speed.
-          </>,
-          <>
-            <strong>Close.</strong> Anything shorter, or a flick back, slides it closed. A flick on a closed row opens it; it does not run an action.
-          </>,
-          <>
-            <strong>Scroll.</strong> A mostly vertical drag is left to the page, and closes an open row.
-          </>,
+          'A mostly vertical drag scrolls the page, and closes an open row.',
         ]}
       />
       <H2 id="group">Group props</H2>
@@ -163,9 +138,7 @@ export const swipePage: DocPage = {
         <PropTable rows={swipeParts} caption="Swipe parts" nameLabel="Part" />
       </Plaque>
       <H2 id="undo">Undo with a toast</H2>
-      <P>
-        Swipes are quick, so the easiest guard against a mistake is undo rather than a confirmation. Remove the item, then offer it back. The toast announces itself, and the Group closes the gap on a spring.
-      </P>
+      <P>Swipes are easy to make by mistake. Remove the item straight away, then offer it back.</P>
       <CodeBlock
         label="archive.ts"
         code={`const archive = (invoice) => {
@@ -175,24 +148,22 @@ export const swipePage: DocPage = {
   });
 };`}
       />
-      <H2 id="access">Without a swipe</H2>
+      <H2 id="access">Keyboard and screen readers</H2>
       <List
         items={[
           <>
-            <strong>Every action is a button.</strong> Tab reaches it, and the row slides open so you can see what has focus. Esc, or running an action that keeps the row, closes it and moves focus onto the row, so focus stays where you can see it.
+            Name the item in each action's label, like <C>aria-label="Archive invoice 1042"</C>, so a list of Archive buttons can be told apart.
           </>,
           <>
-            <strong>One code path.</strong> A full swipe clicks the commit button itself, so swipe, click, keyboard and screen reader all run the same <C>onClick</C>.
+            Set <C>announce</C> on an action to have its result read out.
           </>,
           <>
-            <strong>Focus moves on.</strong> When the focused row is removed, focus goes to the row now in its place, or the last row.
+            Tab reaches every action, and the row slides open to show it. <C>Esc</C> closes the row and keeps focus on it.
           </>,
           <>
-            <strong>Results are read out.</strong> Give an action <C>announce</C> and the Group reads it through a polite status region.
+            A swipe, a click and the keyboard all run the same <C>onClick</C>.
           </>,
-          <>
-            <strong>Name the item.</strong> Put it in each action's label, like <C>aria-label="Archive invoice 1042"</C>, so a list of Archive buttons can be told apart.
-          </>,
+          'When the focused row is removed, focus moves to the row that takes its place, or to the last row.',
         ]}
       />
     </>

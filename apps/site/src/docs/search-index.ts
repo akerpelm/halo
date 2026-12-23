@@ -6,8 +6,8 @@ export type Entry = { label: string; kind: 'Page' | 'Section' | 'Function' | 'Op
 
 export function buildIndex(): Entry[] {
   const entries: Entry[] = [
-    { label: 'Home', kind: 'Page', href: '/', hint: 'The showcase: activity, the other four components, and the worlds.' },
-    { label: 'Playground', kind: 'Page', href: '/playground', hint: 'Design an activity capsule, toast, drawer, popover or swipe row. Take the code or an agent prompt.' },
+    { label: 'Home', kind: 'Page', href: '/', hint: 'What Halo does, with live demos.' },
+    { label: 'Playground', kind: 'Page', href: '/playground', hint: 'Design a component, then copy the code or a prompt.' },
   ];
   for (const page of docPages) {
     entries.push({ label: page.title, kind: 'Page', href: `/docs/${page.slug}`, hint: page.lede });

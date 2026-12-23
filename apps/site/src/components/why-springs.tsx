@@ -39,17 +39,17 @@ function velocitiesAt(episode: Episode, time: number) {
 }
 
 function releaseText(thrown: number, curveStart: number) {
-  if (Math.abs(thrown) < 60) return 'You let go without throwing, so both settled the same way. Throw it toward the other side to see them part.';
-  const spring = `You let go at ${speed(thrown)} px/s. The spring set off at that same speed and eased into place.`;
-  if (Math.abs(curveStart) < 1) return `${spring} The fixed curve was already there, so your throw did nothing to it.`;
+  if (Math.abs(thrown) < 60) return 'You let go without throwing, so both settled the same way. Throw it to the other side.';
+  const spring = `You let go at ${speed(thrown)} px/s, and the spring set off at that speed.`;
+  if (Math.abs(curveStart) < 1) return `${spring} The fixed curve was already in place, so it stayed.`;
   const opposite = Math.sign(curveStart) !== Math.sign(thrown);
-  return `${spring} The fixed curve set off at ${speed(curveStart)} px/s${opposite ? ', back the other way' : ', whatever your hand was doing'}.`;
+  return `${spring} The fixed curve set off at ${speed(curveStart)} px/s${opposite ? ', back the other way' : ''}.`;
 }
 
 function tapText(springSpeed: number, curveStart: number, reduced: boolean) {
-  if (reduced) return `With reduced motion both jump straight there. The graph shows what would have happened: the spring keeps its ${speed(springSpeed)} px/s, the fixed curve restarts at ${speed(curveStart)} px/s.`;
-  if (Math.abs(springSpeed) < 40) return 'Both were at rest, so they set off together. Tap again while they are moving to see them part.';
-  return `Mid-flight at ${speed(springSpeed)} px/s, the spring bent toward the new spot without stopping. The fixed curve threw that away and restarted at ${speed(curveStart)} px/s.`;
+  if (reduced) return `Reduced motion is on, so both jump. In the graph, the spring keeps its ${speed(springSpeed)} px/s and the fixed curve restarts at ${speed(curveStart)} px/s.`;
+  if (Math.abs(springSpeed) < 40) return 'Both were still, so they set off together. Tap again while they are moving.';
+  return `At ${speed(springSpeed)} px/s, the spring turned without stopping. The fixed curve restarted at ${speed(curveStart)} px/s.`;
 }
 
 function Docks() {
@@ -318,13 +318,13 @@ export function WhySprings() {
             </span>
           ))}
           {anchor === null && (
-            <p className="absolute inset-0 m-0 grid place-items-center px-6 text-center text-ui text-ink-faint">Throw the pane and its speed draws here.</p>
+            <p className="absolute inset-0 m-0 grid place-items-center px-6 text-center text-ui text-ink-faint">Throw the pane to draw its speed.</p>
           )}
         </div>
       </div>
 
       <figcaption id={readoutId} aria-live="polite" className="mt-4 max-w-[64ch] text-ui leading-[1.55] text-ink">
-        {readout ?? 'Throw the pane, then tap the lane while it is still moving.'}
+        {readout ?? 'Throw the pane, then tap the lane while it moves.'}
       </figcaption>
     </figure>
   );

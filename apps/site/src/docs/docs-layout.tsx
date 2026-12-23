@@ -1,4 +1,4 @@
-import type { CSSProperties } from 'react';
+import { type CSSProperties, useLayoutEffect, useRef } from 'react';
 import { Toaster } from 'halo-ui-react/toast';
 import { Link } from '../components/link';
 import { PageTransition } from '../components/page-transition';
@@ -9,12 +9,24 @@ import { type DocPage, docPages } from './pages';
 import { DocsMenu } from './docs-menu';
 import { PageActions } from './page-actions';
 
+const ownScroll = '-m-1 max-h-[calc(100dvh-8rem)] overflow-y-auto p-1 [scrollbar-width:thin]';
+
 export function DocsLayout({ slug }: { slug: string }) {
   const { theme } = useSettings();
   const index = Math.max(0, docPages.findIndex((p) => p.slug === slug));
   const page = docPages[index] as DocPage;
   const previous = docPages[index - 1];
   const next = docPages[index + 1];
+  const menu = useRef<HTMLElement>(null);
+
+  useLayoutEffect(() => {
+    const nav = menu.current;
+    const link = nav?.querySelector('[aria-current="page"]');
+    if (!nav || !link) return;
+    const [box, item] = [nav.getBoundingClientRect(), link.getBoundingClientRect()];
+    if (item.bottom > box.bottom) nav.scrollTop += item.bottom - box.bottom + 24;
+    if (item.top < box.top) nav.scrollTop -= box.top - item.top + 24;
+  }, [slug]);
 
   return (
     <>
@@ -22,7 +34,7 @@ export function DocsLayout({ slug }: { slug: string }) {
     <div className="mx-auto grid max-w-[1240px] grid-cols-[minmax(0,1fr)] gap-x-12 px-4 pt-6 pb-24 sm:px-8 lg:grid-cols-[200px_minmax(0,1fr)] lg:pt-10 xl:grid-cols-[200px_minmax(0,1fr)_180px]">
       <Toaster id="custom" label="Midnight demo notifications" world="midnight" theme={theme} position="bottom-left" style={{ '--vt-name': 'custom-toaster' } as CSSProperties} />
 
-      <nav aria-label="Docs" className="min-w-0 max-lg:hidden lg:sticky lg:top-24 lg:self-start" style={{ viewTransitionName: 'docs-sidebar' }}>
+      <nav ref={menu} aria-label="Docs" className={cn('min-w-0 max-lg:hidden lg:sticky lg:top-24 lg:self-start', ownScroll)} style={{ viewTransitionName: 'docs-sidebar' }}>
         {docGroups.map(({ group, routes }) => (
           <div key={group} className="mb-5">
             <p className="m-0 mb-2 px-3 text-caption font-medium tracking-[0.02em] text-ink-faint uppercase">{group}</p>
@@ -73,7 +85,7 @@ export function DocsLayout({ slug }: { slug: string }) {
       </article>
       </PageTransition>
 
-      <nav aria-label="On this page" className="hidden xl:sticky xl:top-24 xl:block xl:self-start" style={{ viewTransitionName: 'docs-outline' }}>
+      <nav aria-label="On this page" className={cn('hidden xl:sticky xl:top-24 xl:block xl:self-start', ownScroll)} style={{ viewTransitionName: 'docs-outline' }}>
         <p className="m-0 mb-3 text-caption font-medium tracking-[0.02em] text-ink-faint uppercase">On this page</p>
         <ul className="m-0 grid list-none gap-1.5 border-l border-line p-0">
           {page.sections.map((s) => (
