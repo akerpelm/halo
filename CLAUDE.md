@@ -3,7 +3,7 @@
 Activity, Toast, Drawer, Popover and Swipe actions for React, with a frosted-glass material and nine visual worlds. Activity (work that is still running) leads; the springs are how it moves, not the pitch.
 
 - Site: https://haloui.dev (docs, playground, showcase)
-- npm: `halo-ui-react` (0.2.0, MIT)
+- npm: `halo-ui-react` (0.2.1, MIT)
 - Repo: https://github.com/akerpelm/halo (public)
 
 Picking up work? `docs/handoff.md` has the current state and next items, and wins over the lists at the end of this file.
@@ -134,7 +134,7 @@ Live at haloui.dev from `main`.
 - Docs (15 pages, grouped): the list is `docPages` and `src/routes.ts`. Activity and Connect your requests are the newest.
 - Playground: Toast, Drawer, Popover and Swipe builders, each with live preview and code or an agent prompt.
 - CI on pull requests and pushes to `main`: typecheck, tests, build, the size check, and the Playwright suite. Tag pushes (`v*`) run `publish.yml`.
-- npm: 0.2.0 is `latest`, published from `publish.yml` with trusted publishing and provenance. npm took a few minutes to show it after the workflow passed.
+- npm: 0.2.1 is `latest`, published from `publish.yml` with trusted publishing and provenance. npm took a few minutes to show it after the workflow passed.
 
 ## Decisions not to undo
 
@@ -149,7 +149,7 @@ Live at haloui.dev from `main`.
 
 ## Waiting on the owner
 
-1. Done 2026-12-23: the trusted publisher works and 0.2.0 is out. Later releases need only the tag.
+1. Done 2026-12-23: the trusted publisher works; 0.2.0 and 0.2.1 are out. Later releases need only the tag.
 2. Run `npm login`, then `npm deprecate halo-ui-react@0.0.0-stage "Placeholder from staged publishing; install halo-ui-react@latest"`.
 3. Test on a real iPhone in Safari (swipe versus scroll, popover placement, typing in a popover with the keyboard open) and in Firefox (no anchor positioning, so the popover's fallback placement; no exit animation). Nothing has been checked on a real device.
 4. Cloudflare AI crawler settings (allow search and agent bots; decide on training bots), Search Console and Bing verification with the sitemap, GitHub topics, description and social preview image.

@@ -1,6 +1,6 @@
 {
   "name": "halo-ui-react",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Show work that is still running, from uploads to AI agents, in one small capsule that opens when it needs someone. Plus toast, drawer, popover and swipe actions for React.",
   "license": "MIT",
   "author": "Alex Kerpelman",

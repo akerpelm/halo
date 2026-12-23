@@ -4,9 +4,9 @@ Written 2026-12-22. This session made Activity useful without a percentage, and 
 
 ## Where it stands
 - Merged to `main` and live at haloui.dev on 2026-12-23. `home-concept` was fast-forwarded into it.
-- npm `latest` is 0.2.0, with Activity, Popover and Swipe.
+- npm `latest` is 0.2.1, with Activity, Popover and Swipe.
 - The pitch is "start it, carry on, Halo speaks up". Most work has no percentage, so the home story shows none. Agent work is a big reason to use it, not the only one.
-- Checked on 2026-12-23: typecheck clean, 175 library tests, and 193 Chromium tests. Activity's 19 tests passed in Firefox and WebKit before the 2026-12-23 fixes, and were not repeated after them.
+- Checked on 2026-12-23: typecheck clean, 177 library tests, and 193 Chromium tests. Activity's 19 tests passed in Firefox and WebKit before the 2026-12-23 fixes, and were not repeated after them.
 
 ## Changed this session
 - `activity.run()` wraps a request: working, done, failed, "Try again" and Cancel. Jobs without a percentage show a travelling light, and elapsed time after five seconds.
@@ -17,7 +17,7 @@ Written 2026-12-22. This session made Activity useful without a percentage, and 
 - Fixed: Cancel was lost after "Try again", playground sliders looked full in Firefox, and Chrome left a gap in the light.
 
 ## Findings
-- `useChatActivity()` passed a live run on 2026-12-23: published 0.2.0, AI SDK 7.1.18 and `claude-opus-5-6`, in Chromium. Approve, decline, two approvals at once, an answer given in the chat, cancel, a failed request, a connection dropped halfway, and "Try again". It found one bug: a raw HTML error page shown in the capsule, fixed under Unreleased.
+- `useChatActivity()` passed a live run on 2026-12-23: published 0.2.0, AI SDK 7.1.18 and `claude-opus-5-6`, in Chromium. Approve, decline, two approvals at once, an answer given in the chat, cancel, a failed request, a connection dropped halfway, and "Try again". It found one bug: a raw HTML error page shown in the capsule, fixed in 0.2.1.
 - "Try again" after a failed run asks for the whole reply again, so a tool that needs no approval can run twice. The docs say so (`apps/site/src/docs/pages-activity.tsx`).
 - Activity is 12.7 kB. Whether an app that skips `useChatActivity()` leaves its code out has not been measured.
 - When the Mac is busy with other builds, Playwright tests time out. Check the load before treating a timeout as a bug.
@@ -28,8 +28,7 @@ Written 2026-12-22. This session made Activity useful without a percentage, and 
 - Showing it to about five people who build agents, before or after the release, is the owner's to arrange.
 
 ## Next session (at most 4 items)
-1. Release 0.2.1 with the error-page fix, once the owner agrees, then push `main`: the docs describe the fixed behaviour.
-2. Rerun Activity's browser tests in Firefox and WebKit.
+1. Rerun Activity's browser tests in Firefox and WebKit.
 
 ## Later
 - A `steps` option for jobs with known steps ("2 of 3"). Proposed on 2026-12-22 and put off.
