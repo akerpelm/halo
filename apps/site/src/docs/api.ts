@@ -190,7 +190,7 @@ export const chatActivityOptions: PropRow[] = [
   { name: 'step', type: '(tool) => string | undefined', description: 'Names the job after the running tool. You get the tool’s name and input.' },
   { name: 'approval', type: '(tool) => { question, … }', description: 'Words an approval. Takes the same options as ask().' },
   { name: 'done', type: '{ title, detail, action }', default: "{ title: 'Finished' }", description: 'What the finished job says.' },
-  { name: 'failed', type: 'string', default: "'Something went wrong'", description: 'What a failed job says. The error message goes below it.' },
+  { name: 'failed', type: 'string', default: "'Something went wrong'", description: 'What a failed job says. The error message goes below it, unless it is HTML or JSON.' },
 ];
 
 export const activityTokens: PropRow[] = [

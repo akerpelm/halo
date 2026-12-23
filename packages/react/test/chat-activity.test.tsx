@@ -193,6 +193,13 @@ describe('useChatActivity() with the AI SDK', () => {
     await waitFor(() => expect(jobs()).toHaveLength(0));
   });
 
+  it.each(['<!DOCTYPE html><html><body>500</body></html>', '{"error":"Internal"}'])('does not show a raw response body: %s', async (body) => {
+    const { send } = setup([new Error(body)]);
+    await send();
+    expect(await screen.findByText('Something went wrong')).toBeTruthy();
+    expect(screen.queryByText(body)).toBeNull();
+  });
+
   it('offers a retry when the request fails, and finishes in the same job', async () => {
     const { send, sent } = setup([new Error('No connection'), { chunks: [{ type: 'start' }, ...said] }]);
     const quiet = vi.spyOn(console, 'error').mockImplementation(() => {});

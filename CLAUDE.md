@@ -42,7 +42,7 @@ Entry points: `halo-ui-react`, `halo-ui-react/activity`, `halo-ui-react/toast`, 
 ```sh
 pnpm install
 pnpm dev         # builds the library, then runs the site with library source aliased in
-pnpm test        # 175 library tests (vitest)
+pnpm test        # 177 library tests (vitest)
 pnpm typecheck
 pnpm build
 pnpm --filter haloui-site test:e2e   # 193 Playwright checks against a prerendered preview build
@@ -158,7 +158,7 @@ Live at haloui.dev from `main`.
 
 ## Next for agents, in priority order
 
-1. The live-model test app and the other items in `docs/handoff.md`.
+1. The items in `docs/handoff.md`.
 2. The rest of the 0.2 plan: drawer handling when the on-screen keyboard opens (`visualViewport`), nested and non-modal drawers, `toast.custom()` and a toast `cancel` button, `halo-ui-react/testing`.
 3. Docs P2: guides (custom content, async and promises, streaming, undo, multiple toasters, a drawer with a form, nested drawers, testing) and reference pages (types, browser support, troubleshooting, the spring engine, a worlds comparison with render cost). Each needs a `routes.ts` entry, a `docPages` entry and an OG image (`pnpm --filter haloui-site og`).
 4. Publish the shadcn registry (`/r/toast.json`, `/r/drawer.json`, and popover and swipe), then submit to the shadcn directory and 21st.dev.

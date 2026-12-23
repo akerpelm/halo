@@ -183,7 +183,12 @@ job.done('340 clients imported');`}
           <>
             Keep <C>sendAutomaticallyWhen</C>. Without it, the agent does not carry on after an answer until your app sends the next message.
           </>,
-          'Decide on your server which tools need approval. Trying again asks for the whole reply again, so tools that need no approval can run twice.',
+          <>
+            Decide on your server which tools need approval, with <C>toolApproval</C> on <C>streamText()</C>. Trying again asks for the whole reply again, so tools that need no approval can run twice.
+          </>,
+          <>
+            <C>done</C> also shows when the agent finishes after someone said no, so word it to fit both.
+          </>,
           <>
             An approval names the tool and lists everything the agent wants to run it with. Use <C>approval</C> to say it in your own words.
           </>,

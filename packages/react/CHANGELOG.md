@@ -2,6 +2,12 @@
 
 All notable changes to `halo-ui-react`. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/).
 
+## Unreleased
+
+### Fixed
+
+- `useChatActivity()` no longer shows a raw HTML or JSON response in the capsule when a chat request fails. The job still says what `failed` says.
+
 ## 0.2.0 (2026-12-23)
 
 ### Added

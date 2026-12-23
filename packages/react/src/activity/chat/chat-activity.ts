@@ -1,5 +1,5 @@
 import { type ActivityJob, type AskOptions, type DoneOptions, activity } from '../store/activity';
-import { type ChatLike, type ChatTool, type ToolPart, inputFacts, latestStep, readTools, toolQuestion, wasCutOff } from './chat-types';
+import { type ChatLike, type ChatTool, type ToolPart, inputFacts, latestStep, readTools, readableMessage, toolQuestion, wasCutOff } from './chat-types';
 
 export type ChatActivityOptions = {
   /** What the job is called while the agent works. Defaults to "Working on it". */
@@ -10,7 +10,7 @@ export type ChatActivityOptions = {
   approval?: (tool: ChatTool) => { question: string } & Omit<AskOptions, 'signal'>;
   /** What the finished job says. Defaults to "Finished". */
   done?: { title: string } & DoneOptions;
-  /** What a failed job says. Defaults to "Something went wrong". */
+  /** What a failed job says. Defaults to "Something went wrong". The error's message goes below it, unless it is HTML or JSON. */
   failed?: string;
 };
 
@@ -76,7 +76,7 @@ export function createChatActivity() {
     withdraw();
     failed = true;
     current.fail(options.failed ?? 'Something went wrong', {
-      detail: error?.message,
+      detail: readableMessage(error),
       retry: () => {
         failed = false;
         void latest?.regenerate();

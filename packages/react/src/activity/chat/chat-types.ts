@@ -46,6 +46,9 @@ export const latestStep = (parts: ChatLike['messages'][number]['parts']) => part
 export const wasCutOff = (parts: readonly unknown[]) =>
   parts.some((part) => isObject(part) && (part.state === 'streaming' || part.state === 'input-streaming' || part.state === 'input-available'));
 
+/** `useChat()` puts the whole body of a failed response in the message, which can be an HTML page or JSON. */
+export const readableMessage = (error: Error | undefined) => (/^\s*[<{]/.test(error?.message ?? '') ? undefined : error?.message);
+
 const words = (name: string) =>
   name
     .replace(/([a-z\d])([A-Z])/g, '$1 $2')

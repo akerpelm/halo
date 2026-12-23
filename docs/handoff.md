@@ -17,19 +17,19 @@ Written 2026-12-22. This session made Activity useful without a percentage, and 
 - Fixed: Cancel was lost after "Try again", playground sliders looked full in Firefox, and Chrome left a gap in the light.
 
 ## Findings
-- `useChatActivity()` is tested with the real `useChat`, but with scripted replies. It has never run against a live model or server (`packages/react/test/chat-activity.test.tsx`).
+- `useChatActivity()` passed a live run on 2026-12-23: published 0.2.0, AI SDK 7.1.18 and `claude-opus-5-6`, in Chromium. Approve, decline, two approvals at once, an answer given in the chat, cancel, a failed request, a connection dropped halfway, and "Try again". It found one bug: a raw HTML error page shown in the capsule, fixed under Unreleased.
 - "Try again" after a failed run asks for the whole reply again, so a tool that needs no approval can run twice. The docs say so (`apps/site/src/docs/pages-activity.tsx`).
 - Activity is 12.7 kB. Whether an app that skips `useChatActivity()` leaves its code out has not been measured.
 - When the Mac is busy with other builds, Playwright tests time out. Check the load before treating a timeout as a bug.
 - In Playwright, `waitForFunction` with an async predicate returns at once. The `atRest` helper in the e2e tests uses `page.evaluate` for that reason.
 
 ## Open questions and HUMAN gates
-- Live-model test app: go ahead or not? It was offered on 2026-12-22 and not answered. It needs an API key from the owner and costs a little to run.
 - Real iPhone and Android checks need the owner's devices.
 - Showing it to about five people who build agents, before or after the release, is the owner's to arrange.
 
 ## Next session (at most 4 items)
-1. Live-model test app, once the owner says yes and supplies a key: a small chat in its own local folder outside this public repo, with one tool that needs approval and one that does not. Done when approve, decline, stop, failure and "Try again" have each been seen working. Read `packages/react/src/activity/chat/use-chat-activity.ts`, `packages/react/src/activity/chat/chat-activity.ts`, `apps/site/src/lib/chat-code.ts`.
+1. Release 0.2.1 with the error-page fix, once the owner agrees, then push `main`: the docs describe the fixed behaviour.
+2. Rerun Activity's browser tests in Firefox and WebKit.
 
 ## Later
 - A `steps` option for jobs with known steps ("2 of 3"). Proposed on 2026-12-22 and put off.

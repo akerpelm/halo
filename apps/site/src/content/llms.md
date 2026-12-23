@@ -51,7 +51,8 @@ AI SDK: `useChatActivity(useChat(...), { title = 'Working on it', step, approval
 - Call it in a component that stays mounted.
 - Set sendAutomaticallyWhen: lastAssistantMessageIsCompleteWithApprovalResponses on useChat, or the agent does not carry on after an answer.
 - step(tool) → string | undefined names the job after the running tool. approval(tool) → { question, ...ask options } words an approval; by default it names the tool, lists its input and favours neither button. tool is { name, input }.
-- Decide which tools need approval on the server. "Try again" asks for the whole reply again, so tools that need no approval can run twice.
+- done also shows when the agent finishes after a declined approval: word it to fit both. failed shows the error message below it, unless that is HTML or JSON.
+- Decide which tools need approval on the server, with toolApproval on streamText(). "Try again" asks for the whole reply again, so tools that need no approval can run twice.
 
 Connect requests like this. Do not write your own wrappers:
 - fetch: `activity.run(title, async (job, signal) => job.receive(await fetch(url, { signal })).json(), { done, failed })`. job.receive throws on an error status, and shows download progress when Content-Length is sent and the response is not compressed. Read the body from what it returns. fetch does not report uploads; use axios or XMLHttpRequest.
